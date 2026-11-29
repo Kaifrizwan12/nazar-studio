@@ -68,6 +68,8 @@ research/
 - Downloaded files are untrusted: images only, verified by opening them, saved under `research/dataset/`, nothing executed.
 - Say what you couldn't find. A thin dataset is reported as thin.
 - The kit profiles and the deliverable list are the floor: angles a spawning prompt adds are extra, never a replacement.
+- **Sites that refuse automated fetches** (Behance, stock libraries, some packaging blogs and museum sites answer 403) are recorded by `add` and reported as `blocked:<domain>` gates. The fallbacks are: the owner's screenshots into `dataset/owner_refs/`, the site's official API (Wikimedia's, for example), or the browser tools when available. Pages that only work in a browser (search forms, logged-in archives) go in gaps.md as `browser-only` with the exact query, for the owner or a browser tool.
+- **Parallel researchers are safe:** every manifest write is locked and atomic. `report` flags image files on disk that the manifest doesn't list (`orphans`).
 
 ## Folder map
 | Path | What |

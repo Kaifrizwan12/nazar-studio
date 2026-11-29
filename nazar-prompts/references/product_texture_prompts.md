@@ -3,6 +3,15 @@
 Used by the hybrid pack-render workflow (`../../nazar-dieline/references/frosted_film_render.md`): AI makes only the set and the product texture, never the pack. Client's written OK first.
 
 ## The anti-slop lesson
+
+**Ask for the texture the surface actually shows** (learned on a product macro). A cut end (tobacco, cake, foam, cable) needs an END-ON cross-section photo: packed, shadowed, with its own wrapper ring. Loose material shot from above won't do. Before mapping:
+- check feature scale (mm per shred or fibre on the real object);
+- align any ring in the image to the mesh edge;
+- remove decorative artefacts the model adds (zig-zag "chain lines" on paper, borders, watermarks);
+- for paper, ask for flat, evenly lit, seamless sheet texture with no pattern.
+
+Judge the result against a real close-up from the research, not against the last attempt.
+
 - **Floating or spiral "exploding" product on a flat chroma background reads as AI slop.** Pieces hang in the air, light comes from nowhere, every piece is perfect. Nobody believes it.
 - **What worked: a grounded overhead food-styling shot.**
   - a small, casual cluster (not a heap, not a pattern) plus one fresh element (half a fresh fruit, a cracked shell);

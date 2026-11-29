@@ -18,3 +18,7 @@ jobs:
       - run: python3 nazar-core/engine/test_brand_env.py
       - run: python3 nazar-core/engine/scaffold.py --selftest
       - run: python3 nazar-research/engine/dataset.py --selftest
+      - run: python3 nazar-study/engine/match.py --selftest
+      - run: python3 nazar-packaging/engine/render_math.py --selftest
+      - run: python3 nazar-shoot/engine/rigs.py --selftest
+      - run: python3 nazar-story/engine/scroll.py --selftest

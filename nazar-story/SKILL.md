@@ -78,6 +78,8 @@ b += d.img(c.save(os.path.join(d.cache, "sizes.png")), 960, 260, 880, 700); d.pa
 - Devices: `DeviceLog().add(page, comp)` / `.add_deck(d)` / `.report()` warns when a device repeats across pages. `check_scale()` proves true-scale ratios.
 - `python nazar-story/engine/composers.py --selftest` (all guarantees on synthetic products) · `... sheet` (writes `examples/composers_sheet.jpg`) · `... compose row a.png b.png -o out.png --mm 120,200` · `... extend photo.jpg -o out.jpg --left 300` · `... demo <folder of *front*.png>` (an optional demo on real renders, labelled demo).
 
+**The scroll engine** (`engine/scroll.py`) builds a long product case study that reads as one continuous piece: `chapter_ground` (one seamless ground per chapter, sliced per page), `opener_base` (chapter opener in the hero render's headroom, extended with matched grain only when short), `chapter_order` / `chain` (opener → renders by edge tone → flats), `flat_page` (one paper recipe for every flat), `justified_grid` (family page of whole renders), `joints` and `crop100` (QA over the whole scroll and 100% crops for reviewers) and `export` (numbered files, old build to `_rejected/`). Rules: `references/sequence.md` § Continuous scroll. `python nazar-story/engine/scroll.py --selftest` · `... demo out.jpg`.
+
 ## QA before showing
 - [ ] The teardown is written and the flatplan answers its gap (`references/case_study_playbook.md`)
 - [ ] Measured consistency: `look.py set` on the panels; no clipped highlights on pack pages, no stray black point (playbook §5)
