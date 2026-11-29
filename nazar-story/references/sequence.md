@@ -49,3 +49,16 @@ Composer devices (each `engine/composers.py` result carries one in `.device`; pa
 - [ ] The final image mirrors the hook
 - [ ] The measured flats page exists (grams + mm for every structure)
 - [ ] The studio contact page sits directly before thank-you
+
+## Continuous scroll (a long product case study; `engine/scroll.py`)
+Learned on a 40-page, six-product Behance build:
+- **One ground per chapter.** Cut every page of a chapter from one tall ground (`chapter_ground`: the plate tiled with vertical mirrors), so page bottoms meet page tops seamlessly. Change the ground only at a chapter change. `scroll.py joints <folder>` lists every joint's colour jump; a jump is fine only at a chapter change.
+- **Chapter opener in the hero's headroom.** Set the number, quote, headline and body in the hero render's own empty top (`opener_base`). Extend the ground only where the headroom is short, from a per-column top-edge profile with grain matched to the render. This replaces a separate title strip plus a "why" page.
+- **Chapter order:** opener, then renders, then flats last. Order renders by edge tone (`chain`); the render before the flats is the one whose bottom matches the flat paper (`chapter_order`). Head the flat on its own paper, never a dark band.
+- **One paper recipe for every flat** (`flat_page`: paper blended with the SKU tint, art multiplied on, trimmed to its ink). A flat re-added later must go through the same builder, or it reads foreign.
+- **Family grid:** justified rows of whole studio renders (`justified_grid`). No auto-zoom crops, because they cut packs. Thin or metallic products need their most detailed close render to read at phone width.
+- **Studio renders on their own sweep:** to put a render on the page ground, fit the sweep as a smooth field, mask the product, and keep the shadow as render/field multiplied onto the ground. The border should sit within 1 level of the ground.
+- **Don't let chapters share one layout pattern.** Each chapter gets its own device, chosen from what the product is (a count, a rest, a line, an unboxing). The device log must stay clean across chapters, not only per page.
+- **Captions come from the project's copy files.** Grep-verify them, or drop them. Builder agents drift into invented copy.
+- **QA at 100%.** Reviewers open changed pages as 100% crops (`scroll.py crop100`), because downscaled views miss collisions. Before each rebuild, diff the page list against the owner's drops: a list-order copy can bring back a page the owner removed.
+- **Re-exports** move the previous build to `_rejected/`, never delete it (`export`).

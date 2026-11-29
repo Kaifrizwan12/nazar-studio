@@ -192,6 +192,18 @@ Every card is an engine run on real material, public-domain or a real brand arch
 </tr>
 </table>
 
+## Renders that read as real
+
+A week of 3D product renders on a real job taught the kits what makes a macro shot believable, and what silently breaks one. Each fix is now an engine with a self-test, or a rule with the evidence.
+
+![Four engines on synthetic input: a stick resting across another, solved so it touches and checked so it won't tip; a low-key light rig in top view with fills linked to the product only; an approved shade against a new render, measured, with the fix; one chapter of a case-study scroll in order, with the colour jump at each joint](assets/demo-render-kit.jpg)
+
+- **`render_math`** (nazar-packaging) poses one object resting on another. It solves the tilt so they touch, with no floating and no overlap, and says when the pose would tip. After an artwork change it lists only the shots that actually see the changed face.
+- **`rigs`** (nazar-shoot) is the low-key still life as data: a warm key raking low, a cool rim, and fills that light the product only, so the floor stays black. Fill scales with how white the product is. It also focuses on a world point and checks that every hero detail sits inside the depth of field: at 85 mm, f/16 and 20 cm, the sharp zone is about 3 mm.
+- **`match`** (nazar-study) answers "does it match the one the client approved?" with numbers: warmth (B/R), brightness, and the exposure change in stops. "Chic and low-key" is a number too: the reference measured mean 24/255 with 72% of its pixels near-black.
+- **`scroll`** (nazar-story) makes a long Behance case study read as one piece. It cuts one ground per chapter, sets the chapter opener in the hero render's own headroom, orders renders by edge tone with flats last, builds the family grid from whole renders, measures every page joint, and writes 100% crops for the reviewer. On the job it caught a bright page we had just inserted into a dark chapter.
+- **Blender helpers** (nazar-packaging): object-space end masks (a world-space mask smeared a cut-end texture along a lying product), masked material tweaks, a check that every texture link is still there, a scene dump, and real surface texture for board. The rules are in [`render_blender.md`](nazar-packaging/references/render_blender.md) and [`render_ops.md`](nazar-shoot/references/render_ops.md): preview every shot, review, get the OK, then run one final queue, one job at a time.
+
 ## What's inside
 
 | Kit | What it does | Engines |
@@ -202,12 +214,12 @@ Every card is an engine run on real material, public-domain or a real brand arch
 | `nazar-type` | Choose and check fonts, Urdu included | `type_check` · `font_match` |
 | `nazar-backdrops` | A year of routine posts from a brand book | `backdrops` |
 | `nazar-social` | Feeds and the slop test, Roman Urdu included | `social_lint` · `roman_urdu` |
-| `nazar-dieline` / `nazar-packaging` | Real dielines with art on them; packs that win the shelf and print cleanly | `dieline` · `film` · `press_pdf` · pack QA |
+| `nazar-dieline` / `nazar-packaging` | Real dielines with art on them; packs that win the shelf and print cleanly; 3D renders of the pack and the product that read as real | `dieline` · `film` · `press_pdf` · `render_math` · Blender helpers · pack QA |
 | `nazar-illustration` | Drawing in code, like a hand | `ink` · `trace` |
-| `nazar-story` / `nazar-pitch` | Case studies and decks that never repeat a layout: one idea per page, every front and back, Behance panels and covers. Composers build fans, couples, rows (true to scale in mm), stacks, bleed heroes, grids and scatters under one light; the handover packager fills client, portfolio and print folders with clean names, checksums and a changed-panels diff | `deck` `composers` `handover` |
-| `nazar-shoot` | Product shots planned like a photographer before any prompt: lens, depth of field, light hardness, shadow geometry, glare on the print, floor reflections. AI makes only the empty plate or a blank stand-in; the real render is seated with physics. Product films for any range: 12 platform presets, cinematic (lit like a room: key-light pool, S-curve, shallow depth, no glaze) or snap, loops, beat cuts and a WCAG flash check | `shotplan` `proxy` `composite` `flavour_cycle` |
+| `nazar-story` / `nazar-pitch` | Case studies and decks that never repeat a layout: one idea per page, every front and back, Behance panels and covers. Composers build fans, couples, rows (true to scale in mm), stacks, bleed heroes, grids and scatters under one light; the handover packager fills client, portfolio and print folders with clean names, checksums and a changed-panels diff | `deck` `composers` `scroll` `handover` |
+| `nazar-shoot` | Product shots planned like a photographer before any prompt: lens, depth of field, light hardness, shadow geometry, glare on the print, floor reflections. AI makes only the empty plate or a blank stand-in; the real render is seated with physics. Product films for any range: 12 platform presets, cinematic (lit like a room: key-light pool, S-curve, shallow depth, no glaze) or snap, loops, beat cuts and a WCAG flash check | `shotplan` `proxy` `composite` `flavour_cycle` `rigs` |
 | `nazar-research` | The one research path for every kit, run the moment a brief lands: the brand and its world from 12 angles, followed 3 levels deep until nothing new turns up, every source checked sideways (SIFT), the category read as codes, and a reference dataset per kit (packaging pulls every relevant real pack: competitors, leaders, award winners, heritage, the shelf). `harvest` fetches a page's real images itself; a background subagent does the whole run while the intake goes on. The method was itself researched first | `dataset` · `nazar-researcher` agent |
-| `nazar-study` | Learn from the best before making: measure references (blacks, blown whites, falloff, colour lean, grain, weight, empty space, palette), read their light, recipe cards, a target look, then compare your own output to it. Masters, cinematographers, archives and papers included | `look` |
+| `nazar-study` | Learn from the best before making: measure references (blacks, blown whites, falloff, colour lean, grain, weight, empty space, palette), read their light, recipe cards, a target look, then compare your own output to it, or match an approved render by number. Masters, cinematographers, archives and papers included | `look` · `match` |
 | `nazar-ooh` · `nazar-web` · `nazar-motion` | Billboards, sites, logos that move | `ooh_check` · `web_audit` · `motion_check` |
 | `nazar-strategy` · `nazar-logo` · `nazar-brand-book` · `nazar-art-direction` · `nazar-prompts` | Method and checklists for positioning, proposals, marks, the identity book, photo and illustration briefs, and AI prompts (only with the client's written yes) | |
 
@@ -226,6 +238,9 @@ Each real test found weaknesses in the skill itself. Each was fixed and logged i
 - A run came out plainer than the archive → `learn` now writes contact sheets, a device sheet, the archive's range and real elements cut from its pieces, and asks for a `devices.md` before anything is made.
 - Slide text was never read → OCR (98% of the words on 20 slides with known copy).
 - Press files came out 4% small (an SVG's mm width didn't match its viewBox once bleed was added) → `press_pdf.py` now measures every master and flags it, and gives every panel 3 mm bleed.
+- A shade the client approved drifted with every new light → `match.py`: measure the approved region and the new one, fix by light and exposure, never by editing the material.
+- A product leaning on another floated or tipped → `render_math.py rest`: solved so they touch, and checked so the pose holds.
+- Two researchers in parallel overwrote each other's rows (398 became 346) → every manifest write is locked and atomic; stray files and sites that refuse fetches are reported.
 - Too many calls → a two-command fast path (`studio.py learn` and `check`) cut a job from 112k tokens to 99k.
 
 ## Honest limits
