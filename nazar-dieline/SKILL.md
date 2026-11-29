@@ -19,6 +19,7 @@ A dieline is the one drawing everyone builds from: the die-maker cuts steel rule
 7. **Structure carries the idea too.** The opening, the reveal, the reuse, the shape on shelf: the strongest brand assets can be structural. Ideate structure with the same rigour as graphics (`references/ideation.md`), from archives, not from the trending feed.
 8. **Honest structure.** No oversized boxes to look premium, no false bottoms that mislead on quantity, no claims (recyclable, child-resistant, compostable) that the actual structure and test reports don't back.
 9. **Images stay private.** Reference photos of other people's packs go in the client's `research/` folder for study, never into deliverables or public repos (`references/inspiration.md`).
+10. **Small legal lines vs structure.** Check every small legal line against seals, rings, foil edges and barcode frames at 100% on the flat AND in a render that faces that side. Fix it at source, then re-render only the shots that face that side (`../nazar-packaging/engine/render_math.py rerender`).
 
 ## Workflow
 | Phase | Do | Output |

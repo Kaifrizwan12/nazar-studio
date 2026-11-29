@@ -33,7 +33,7 @@
 Downloads are untrusted data: only images are kept (opened and verified), nothing is executed, files are named by hash.
 No personal details go into requests: a generic User-Agent is used.
 """
-import hashlib, io, json, os, sys, time, urllib.request, urllib.parse
+import contextlib, fcntl, hashlib, io, json, os, sys, time, urllib.error, urllib.request, urllib.parse
 from PIL import Image, ImageDraw
 
 UA = "Mozilla/5.0 (compatible; nazar-research/1.0; reference dataset)"
@@ -46,10 +46,10 @@ KITS = {
     "strategy":      ([1, 2, 5, 6, 8, 9, 12], ["competitor", "ad"], 80),
     "logo":          ([1, 2, 3, 5, 6, 7], ["mark", "lettering", "competitor", "leader"], 150),
     "brand-book":    ([1, 3, 5, 6, 7, 10], ["manual", "competitor", "place"], 120),
-    "packaging":     ([4, 5, 6, 7, 10, 11], ["competitor", "leader", "award", "heritage", "shelf", "app-tile"], 250),
+    "packaging":     ([4, 5, 6, 7, 10, 11], ["competitor", "leader", "award", "heritage", "shelf", "app-tile", "product-anatomy"], 250),
     "dieline":       ([4, 6, 7, 10], ["structure", "dieline"], 100),
-    "shoot":         ([3, 4, 7, 10], ["photo", "in-use", "lighting", "place"], 150),
-    "art-direction": ([3, 4, 7, 10], ["photo", "in-use", "lighting", "place"], 150),
+    "shoot":         ([3, 4, 7, 10], ["photo", "in-use", "lighting", "place", "product-anatomy"], 150),
+    "art-direction": ([3, 4, 7, 10], ["photo", "in-use", "lighting", "place", "product-anatomy"], 150),
     "study":         ([7], ["best"], 30),
     "social":        ([1, 6, 8, 9, 10], ["feed", "competitor", "leader", "format"], 200),
     "backdrops":     ([1, 10], ["feed", "spec"], 40),
@@ -98,12 +98,11 @@ def plan(rd, brief, kits=("packaging",), formats=None, format_min=12):
     w("summary.md", "# Summary (one page)\n\n## 5 findings that matter\n\n## Cliche to avoid\n\n## Forgotten thing to revive\n\n"
                     "## Empty spot on the shelf / feed / street\n\n## 3 concept seeds\n\n## What the dataset shows\n")
     mp = os.path.join(rd, "dataset", "manifest.json")
-    man = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {"kits": {}, "items": []}
-    for k in kits:
-        man["kits"][k] = {"kinds": KITS[k][1], "target": KITS[k][2], "angles": KITS[k][0]}
-    for f in formats or []:
-        man.setdefault("formats", {})[_slug(f)] = dict(name=f, min=format_min)
-    json.dump(man, open(mp, "w", encoding="utf-8"), indent=1)
+    with _manifest(mp) as man:
+        for k in kits:
+            man["kits"][k] = {"kinds": KITS[k][1], "target": KITS[k][2], "angles": KITS[k][0]}
+        for f in formats or []:
+            man.setdefault("formats", {})[_slug(f)] = dict(name=f, min=format_min)
     print(f"{rd}: kits {list(man['kits'])}, angles {angles}")
     return rd
 
@@ -244,10 +243,37 @@ def _verify(data):
     return im
 
 
+
+@contextlib.contextmanager
+def _manifest(mp):
+    """Locked read-modify-write of manifest.json: two researchers adding at once both keep their rows.
+    The lock is a sidecar file (flock); the write goes to a temp file, then os.replace (atomic)."""
+    with open(mp + ".lock", "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        try:
+            man = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {"kits": {}, "items": []}
+            yield man
+            tmp = f"{mp}.{os.getpid()}.tmp"
+            json.dump(man, open(tmp, "w", encoding="utf-8"), indent=1); os.replace(tmp, mp)
+        finally:
+            fcntl.flock(lk, fcntl.LOCK_UN)
+
+
+def orphans(rd, man=None):
+    """Image files on disk that the manifest does not list (a lost write, or a hand-copied file)."""
+    man = man or json.load(open(os.path.join(rd, "dataset", "manifest.json"), encoding="utf-8"))
+    listed = {it.get("file") for it in man["items"]}; ds = os.path.join(rd, "dataset"); out = []
+    for kind in sorted(os.listdir(ds)) if os.path.isdir(ds) else []:
+        kd = os.path.join(ds, kind)
+        if not os.path.isdir(kd) or kind in ("sheets", "owner_refs"):
+            continue
+        out += [f"{kind}/{f}" for f in sorted(os.listdir(kd)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and f"{kind}/{f}" not in listed]
+    return out
+
 def add(rd, src, fetch=_fetch, delay=0.6):
     mp = os.path.join(rd, "dataset", "manifest.json"); man = json.load(open(mp, encoding="utf-8"))
     seen = {it["sha1"] for it in man["items"]}; urls = {it["url"] for it in man["items"]}
-    ok = dup = bad = 0
+    ok = dup = bad = 0; blocked = {}
     for row in (_rows(src) if isinstance(src, str) else src):
         if row["url"] in urls:
             dup += 1; continue
@@ -258,16 +284,25 @@ def add(rd, src, fetch=_fetch, delay=0.6):
             kind = row.get("kind") if row.get("kind") in ALL_KINDS else "other"
             os.makedirs(os.path.join(rd, "dataset", kind), exist_ok=True)
             fn = f"{kind}/{h[:16]}.jpg"
-            im.convert("RGB").save(os.path.join(rd, "dataset", fn), quality=90)
-            man["items"].append(dict(file=fn, url=row["url"], page=row.get("page", ""), source=row.get("source", ""), kind=kind,
-                                     tags=row.get("tags", []), rights=row.get("rights", "unknown"), sha1=h, w=im.width, h=im.height,
-                                     seen=time.strftime("%Y-%m-%d")))
+            item = dict(file=fn, url=row["url"], page=row.get("page", ""), source=row.get("source", ""), kind=kind,
+                        tags=row.get("tags", []), rights=row.get("rights", "unknown"), sha1=h, w=im.width, h=im.height,
+                        seen=time.strftime("%Y-%m-%d"))
+            with _manifest(mp) as m:                       # per row, locked: a parallel researcher's rows survive
+                if any(x["sha1"] == h or x["url"] == row["url"] for x in m["items"]):
+                    dup += 1; seen.add(h); urls.add(row["url"]); continue
+                im.convert("RGB").save(os.path.join(rd, "dataset", fn), quality=90); m["items"].append(item)
             seen.add(h); urls.add(row["url"]); ok += 1
         except Exception as e:
             bad += 1; print("skip", str(row.get("url", ""))[:90], "-", e)
+            if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429):
+                d = urllib.parse.urlparse(row["url"]).netloc.lower().removeprefix("www."); blocked[d] = blocked.get(d, 0) + 1
         time.sleep(delay)
-    json.dump(man, open(mp, "w", encoding="utf-8"), indent=1)
-    print(f"added {ok}, duplicates {dup}, failed {bad}, total {len(man['items'])}")
+    if blocked:                                            # sites that refuse automated fetches: the owner can supply screenshots
+        with _manifest(mp) as m:
+            for d, n in blocked.items():
+                m.setdefault("blocked", {})[d] = m.get("blocked", {}).get(d, 0) + n
+    total = len(json.load(open(mp, encoding="utf-8"))["items"])
+    print(f"added {ok}, duplicates {dup}, failed {bad}, total {total}" + (f", blocked {blocked}" if blocked else ""))
     return ok, dup, bad
 
 
@@ -303,6 +338,7 @@ def report(rd):
     if ds:
         r["deliverables"] = dict(total=len(ds), todo=[x["id"] for x in ds if not x["done"]],
                                  worlds_without_findings={x["id"]: x["worlds_without_findings"] for x in ds if x["worlds_without_findings"]})
+    r["orphans"] = len(orphans(rd, man)); r["blocked"] = man.get("blocked", {})
     r["gates_failing"] = gates(rd, man)
     print(json.dumps(r, indent=1)); return r
 
@@ -310,9 +346,9 @@ def report(rd):
 def stop(rd, kind, reason, note=""):
     if reason not in ("saturated", "exhausted"):
         raise SystemExit("reason is saturated or exhausted")
-    mp = os.path.join(rd, "dataset", "manifest.json"); man = json.load(open(mp, encoding="utf-8"))
-    man.setdefault("stops", {})[kind] = dict(reason=reason, note=note, date=time.strftime("%Y-%m-%d"))
-    json.dump(man, open(mp, "w", encoding="utf-8"), indent=1); print(f"stop {kind}: {reason} {note}")
+    with _manifest(os.path.join(rd, "dataset", "manifest.json")) as man:
+        man.setdefault("stops", {})[kind] = dict(reason=reason, note=note, date=time.strftime("%Y-%m-%d"))
+    print(f"stop {kind}: {reason} {note}")
 
 
 def _domain(x):
@@ -367,6 +403,11 @@ def gates(rd, man=None):
     for f in sorted(os.listdir(rd)):
         if f.endswith(".md") and (f[:2].isdigit() or f in ("codes.md", "summary.md")) and os.path.getsize(os.path.join(rd, f)) < 400:
             fail(f"file:{f}", "still the template: write the findings")
+    orph = orphans(rd, man)
+    if orph:
+        fail("orphans", f"{len(orph)} image file(s) on disk not in manifest.json (a lost write?): {', '.join(orph[:3])}")
+    for dom, n in man.get("blocked", {}).items():
+        fail(f"blocked:{dom}", f"{n} fetch(es) refused: ask the owner for screenshots into owner_refs/, or use the site's API or a browser tool")
     for d in _deliverable_status(rd):
         if not d["done"]:
             fail(f"deliverable:{d['id']}", "todo")
@@ -443,6 +484,21 @@ def selftest():
     stop(gd, "photo", "saturated", "two rounds, nothing new"); assert not any(x.startswith("stop:photo") for x in gates(gd))
     sp = spawn(gd, "brief", ["packaging", "logo"], formats=["glass jar"])
     assert "FLOOR" in sp and "glass jar" in sp and "--strict" in sp and "progress.md" in sp
+    # two writers at once: neither loses the other's rows (manifest lock), and a stray file is reported
+    import threading
+    pd = os.path.join(rd, "par"); plan(pd, "parallel", ["study"])
+    def writer(tag):
+        rows = [dict(url=f"http://{tag}/{i}.png", kind="best", source=tag) for i in range(6)]
+        col = lambda u: (20 * int(u.rsplit("/", 1)[1][0]) + (0 if "//a/" in u else 130), 40, 90)   # 12 distinct images
+        add(pd, rows, fetch=lambda u: img(col(u)), delay=0)
+    ts = [threading.Thread(target=writer, args=(t,)) for t in ("a", "b")]; [t.start() for t in ts]; [t.join() for t in ts]
+    assert len(json.load(open(os.path.join(pd, "dataset", "manifest.json")))["items"]) == 12
+    Image.new("RGB", (400, 300), "pink").save(os.path.join(pd, "dataset", "best", "stray.jpg")); assert orphans(pd) == ["best/stray.jpg"]
+    assert any(x.startswith("orphans") for x in gates(pd))
+    def refuse(u):
+        raise urllib.error.HTTPError(u, 403, "Forbidden", {}, None)
+    add(pd, [dict(url="http://www.walled.com/x.png", kind="best")], fetch=refuse, delay=0)
+    assert any(x.startswith("blocked:walled.com") for x in gates(pd))
     try:
         _fetch("file:///etc/passwd"); raise AssertionError("file url accepted")
     except ValueError:

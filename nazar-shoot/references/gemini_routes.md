@@ -8,6 +8,7 @@ Use only with the client's written approval of AI imagery (`../../nazar-prompts/
 | **A. Empty plate** (default) | The scene with an empty spot | The pack render, seated with physics | Most shots; front or top views; fastest to control | `composite.py` |
 | **B. Proxy** | The scene **with a blank, unprinted stand-in pack** of the same shape and size (matte white or 18% grey) | Our render replaces the stand-in and takes on its shading, specular highlights and the scene's real shadows and reflections | Glossy floors, hands, tight contact, packs among props, anything where light must bounce between pack and scene | `proxy.py` |
 | **C. Texture and props** | Real product contents (fruit, crumbs), surfaces, papers, fabrics, flat textures | Layout and pack | Fill textures inside windows, food styling around the pack, backdrops | `../../nazar-prompts/references/product_texture_prompts.md` |
+| **D. Material still life** | Only a surface texture (stone, wood, paper, linen), flat and seamless | The whole shot in ONE 3D render: the pack and product on an image-textured floor plane, one low raking key with falloff, world ambient ~0.15 sampled from the texture | When A or B read as "pasted above the plate" despite shadow, tone and light wrap; dark low-key product stills | `render_ops.md` (rig: `engine/rigs.py`) |
 
 Never: a model drawing the pack, a model "enhancing" our render, a model generating a hand gripping our pack (it redraws the pack), generated fruit inside a window pretending to be the product.
 

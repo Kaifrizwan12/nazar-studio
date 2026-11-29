@@ -38,6 +38,9 @@ Read `../nazar-core/SKILL.md` first. Structure, dielines and drafting art onto t
 - `references/back_panels.md`: compact back for narrow pillow bags (grid, type floor, photo bite)
 - `references/structure.md`: formats, substrates, sustainability, structural ideas
 - `references/press_files.md`: one master, two branches (press PDF + mockups), press PDF structure, bleed/scale rules, colour spec, version freeze
+- `references/render_blender.md`: rendering packs and the products inside them in Blender so they read as real (board, gloss/foil, product macro, masks, pose, script hygiene, colour match)
+- `engine/render_math.py`: `rest` (one object resting across another: tilt solved so they touch, tip check) and `rerender` (which shots see a changed face). `--selftest`
+- `engine/blender/surftex.py` (real surface texture into chosen materials) and `engine/blender/helpers.py` (object-space end mask, masked region tweaks, link asserts, debug dump, face re-marking): run inside Blender
 - `engine/press_pdf.py`: layered SVG masters -> concept press PDFs (composite, plates, technical layers, trim/bleed boxes) + COLOUR_SPEC.md + press_readiness.md. `python engine/press_pdf.py --in "<glob>" --out <dir> --prefix BRAND`. Worked example: `examples/bagh_mango_pouch-art.svg`, a real client master (BAGH, used with the owner's rights), 6 pages, no fixes.
 - `references/production.md`: colour management, CMYK and Pantone, finishes, dielines, preflight, proofing, press check
 - `references/qa.md`: packaging QA and tests

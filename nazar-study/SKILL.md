@@ -32,6 +32,8 @@ For a case study, the teardown is structural, not tonal: `references/teardown.md
 ## Engine
 `engine/look.py` (numpy + Pillow): `card <img>`, `set <folder>`, `compare <ours> <set.json>`, `--selftest` (known answers: light falloff side, warm cast, grain sigma, clipping share, weight centroid, empty space, compare flags). On Windows set `PYTHONUTF8=1`.
 
+`engine/match.py` (numpy + Pillow): does our render match one the client approved? `compare ours ref --box` (region mean RGB, luminance, B/R warmth on the lit half, with the exposure change in stops and which way to move the key colour) and `lowkey ours ref` (mean luminance and % near-black; "chic" is a number). Fix by light and exposure, never by editing an approved material; re-measure after every light change. `--selftest`.
+
 ## Files
 - `references/reading_light.md`: reading light from a picture: the eight clues, hardness, number of sources, colour of shadows, reflections, what a model gets wrong
 - `references/teardown.md`: back-engineering protocols for a still, a film scene, a pack shot and a Behance case study; the recipe card fields

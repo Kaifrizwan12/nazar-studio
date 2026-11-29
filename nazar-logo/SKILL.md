@@ -19,6 +19,13 @@ Read `../nazar-core/SKILL.md` first, plus the locked strategy if `nazar-strategy
 9. **Refresh ≠ redesign.** Keep the recognised equities unless evidence says otherwise.
 10. **No AI image generation for marks.** Vector, hand-built, owned.
 
+**Route sheets come after research and study, as real objects in use.** Learned when a whole round was rejected as symmetric template slop: variants in an even row, the same skeleton on every route, the mark floating on a same-colour ground.
+- No route sheet until the research summary and a nazar-study target exist.
+- Show each route as the real object in use, at true scale (a band on the product, a stamp on the pack), composed for itself.
+- The in-use view goes through nazar-shoot (plate or proxy plus a composite of the flat art, or a 3D render). Never draw it as a vector "scene" in code: code draws only the flat artwork and spec strips.
+- A variant row is a spec strip, never the hero.
+- QA blocks a figure whose contrast to its ground is under 1.5:1.
+
 ## Workflow
 | Phase | Do | Output |
 |---|---|---|
