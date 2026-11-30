@@ -220,7 +220,7 @@ def brief(prompt):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import tags                                      # the skill tags the prompt itself (a person may also write #tags and @brand)
     tg, nm, _ = tags.auto_tags(prompt)
-    if re.search(r"(?<!\w)#[A-Za-z]", prompt) or tg:
+    if tags.prompt_tags(prompt) or tg:
         return tags.expand(prompt)
     paths = re.findall(r"(?:/[\w.\-@+]+){2,}", prompt)
     low = prompt.lower()

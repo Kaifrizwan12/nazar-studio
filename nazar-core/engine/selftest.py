@@ -91,6 +91,11 @@ def main():
                       ("look.py (back-engineer a look)", "nazar-study/engine/look.py")):
         if os.path.exists(os.path.join(ROOT, rel)):
             step(name, lambda rel=rel: "PASS" if "SELFTEST PASS" in py(os.path.join(ROOT, rel), "--selftest") else (_ for _ in ()).throw(RuntimeError("self-test failed")))
+    # engines with known-answer tests: scaffold (QA folder for every task), tags/brief (hex is not a tag, render-hardware question), research dataset (Windows lock, weights, harvest quality)
+    for name, rel, flag in (("scaffold.py (QA folder for every task)", "nazar-core/engine/scaffold.py", "--selftest"),
+                            ("dataset.py (lock, weights, tier, harvest quality)", "nazar-research/engine/dataset.py", "--selftest")):
+        step(name, lambda rel=rel, flag=flag: "PASS" if "SELFTEST PASS" in py(os.path.join(ROOT, rel), flag) else (_ for _ in ()).throw(RuntimeError("self-test failed")))
+    step("test_tags.py (brief: hex, render hardware)", lambda: "PASS" if "PASS" in py(os.path.join(ENGINE, "test_tags.py")) else (_ for _ in ()).throw(RuntimeError("tests failed")))
     width = max(len(n) for n, _, _ in results)
     for n, ok, note in results:
         print(f"{'OK  ' if ok else 'FAIL'}  {n:<{width}}  {note}")

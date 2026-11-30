@@ -45,6 +45,27 @@ def test_studio_brief_uses_full_prompt():
     assert "Job: a campaign" in out and "Job: packaging" in out and "Job: a website" in out, out[:600]
 
 
+def test_hex_colours_are_not_tags():
+    p = "palette #b08d4a, #f4f1ea and #b3202a on the dial, 3 posters #campaign"
+    assert tags.prompt_tags(p) == ["campaign"], tags.prompt_tags(p)
+    out = tags.expand(p)
+    assert "Tags not recognised" not in out, out
+    out2 = studio.brief("design a new logo for a spice brand in #b08d4a and #f4f1ea")             # hex only: still auto-tagged, never 'unrecognised'
+    assert "Tags not recognised" not in out2 and "AUTO-TAGGED" in out2 and "Job: a new logo or identity" in out2, out2[:300]
+
+
+def test_render_hardware_question_when_blender_missing():
+    none = lambda name: None
+    q = tags.render_hardware("macro renders of the product", ["shoot"], which=none, cpus=16, gpu=True)
+    assert q and "Blender is not on the PATH" in q[0] and len(q[1]) == 3, q
+    assert tags.render_hardware("film in Blender Cycles", [], which=none, cpus=16, gpu=True)          # a named 3D tool counts without a tag
+    have = lambda name: "/bin/blender" if name == "blender" else None
+    assert tags.render_hardware("renders", ["motion"], which=have, cpus=16, gpu=False) is None         # tool and CPU fine
+    slow = tags.render_hardware("renders", ["motion"], which=have, cpus=4, gpu=False)
+    assert slow and "4 CPU threads" in slow[0]
+    assert tags.render_hardware("a poster", ["campaign"], which=none, cpus=1, gpu=False) is None         # nothing renders
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in list(globals().items()):

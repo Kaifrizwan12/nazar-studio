@@ -37,6 +37,7 @@ FOLDERS = {
     "08": ("08_photo-video", "shot plans, plates, composites, films"),
     "09": ("09_meetings", "agendas and notes (YYYY-MM_topic.md)"),
     "10": ("10_deliverables", "client PDFs per version"),
+    "11": ("11_qa", "QA_CHECKLIST.md (the full checklist as pass/fail per piece) and KIT_LESSONS_PENDING.md (lessons for the kits, logged before any patch)"),
 }
 SUB = {"04": ["_architecture", "core-reference/01_versions", "core-reference/02_dielines", "core-reference/03_mockups", "print-production"],
        "03": ["logo", "colour", "type"], "05": ["backdrops", "templates", "posts"], "08": ["plates", "films"]}
@@ -113,7 +114,7 @@ def _tasks(arg):
 def init(brand, tasks, root=".", new_brand=False, layout_spec=None):
     made = []
     N = layout(root, layout_spec)
-    keys = sorted({k for t in tasks for k in TASKS[t][2] + (TASKS[t][3] if new_brand else [])})
+    keys = sorted({k for t in tasks for k in TASKS[t][2] + (TASKS[t][3] if new_brand else [])} | {"11"})   # every project gets a QA folder
     for k in keys:
         name, what = N[k], FOLDERS[k][1]
         os.makedirs(os.path.join(root, name), exist_ok=True)
@@ -131,6 +132,8 @@ def init(brand, tasks, root=".", new_brand=False, layout_spec=None):
         "STATUS.md": f"# Status\n\n- {today}: project scaffolded for {', '.join(tasks)}.\n",
         "CLAUDE.md": f"# {brand} (client project)\n\nUse the nazar skills: read `.claude/skills/nazar-core/SKILL.md` and `references/project_playbook.md` first.\nTask(s): {', '.join(tasks)}. Follow the recipe in the playbook, adjusted to the brief.\nResearch goes through `nazar-research` (subagent `nazar-researcher`) into `{R}/`.\nShow previews before big renders and before every commit; commit only on a clear yes.\nNever delete: `scaffold.py archive`. Sent versions are frozen.\n",
         ".gitignore": "*.zip\n__pycache__/\n_cache/\n.DS_Store\nThumbs.db\n",
+        f"{N['11']}/QA_CHECKLIST.md": "# QA checklist\n\nRun `.claude/skills/nazar-core/references/qa_design.md` on every piece before the owner sees it: one line per check, pass or fail, with the evidence.\n\n| Piece | Check | Pass/fail | Evidence |\n|---|---|---|---|\n",
+        f"{N['11']}/KIT_LESSONS_PENDING.md": "# Kit lessons pending (owner OK needed before any patch to the skills)\n\nFormat: date · what happened · evidence · change. Generic only: never a client's name, files or copy. One cause per lesson. See `.claude/skills/nazar-core/references/improve.md`.\n\n",
         f"{A}/MANIFEST.md": "# Archive manifest\n\nMoved here, never deleted. One line per move: date, what, from, why.\n\n",
     }
     for f, t in files.items():
@@ -201,6 +204,11 @@ def selftest():
     assert os.path.isdir(os.path.join(root, "04_packaging", "core-reference", "01_versions"))
     assert not os.path.exists(os.path.join(root, "05_social-media")) and not os.path.exists(os.path.join(root, "02_strategy"))
     assert os.path.exists(os.path.join(root, "01_research", "summary.md"))
+    for t in TASKS:                                                       # a QA folder for every task, never overwritten
+        qr = tempfile.mkdtemp(prefix="nazar_qa_"); init("Qa", [t], qr)
+        assert os.path.isfile(os.path.join(qr, "11_qa", "QA_CHECKLIST.md")) and os.path.isfile(os.path.join(qr, "11_qa", "KIT_LESSONS_PENDING.md")), t
+    open(os.path.join(root, "11_qa", "KIT_LESSONS_PENDING.md"), "a").write("kept"); init("Testbrand", ["packaging"], root)
+    assert open(os.path.join(root, "11_qa", "KIT_LESSONS_PENDING.md")).read().endswith("kept")
     open(os.path.join(root, "SPEC.md"), "a").write("kept")
     init("Testbrand", ["social"], root)                                   # project grows; nothing overwritten
     assert os.path.isdir(os.path.join(root, "05_social-media")) and open(os.path.join(root, "SPEC.md")).read().endswith("kept")

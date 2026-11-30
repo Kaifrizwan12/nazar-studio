@@ -27,6 +27,7 @@ your-project/
 08_photo-video/      shot plans, plates, composites, films
 09_meetings/         agendas and notes (YYYY-MM_topic.md)
 10_deliverables/     client PDFs per version
+11_qa/               QA_CHECKLIST.md and KIT_LESSONS_PENDING.md (always created)
 CLIENT_<BRAND>_v01_<date>/     the release the client receives (root, one per sent version)
 BEHANCE_<BRAND>_v01_<date>/    the portfolio release (root)
 _archive/            superseded things, moved never deleted, listed in MANIFEST.md

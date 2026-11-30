@@ -63,7 +63,7 @@ python nazar-core/engine/studio.py check <your slides folder> <copy.json> <out f
 | `references/review_wall.md` | Live review: a private page of numbered designs; a comment sent with *Send to Claude* lands in the chat, Claude fixes it and republishes; per-sheet Resolved badge and filter, before/after slider on changed sheets |
 | `references/research_review.md` | Dated research behind the review wall: resolved states, proofing rounds, before/after comparison patterns |
 | `references/project_playbook.md` | From an empty folder to a release: task recipes (identity, packaging, rebrand, social, campaign, web, motion, shoot, piece), folders per task, practices (lock, versions frozen, archive never delete, real-copy releases, one QA gate, show before commit), when to move files, opt-in giving back |
-| `engine/scaffold.py` | `init --task` (only the task's folders, hub README, SPEC, STATUS, CLAUDE.md, research layout, subagent), `archive` (never deletes, manifest), `release` (real copies, archives the previous), `status`; `--selftest` |
+| `engine/scaffold.py` | `init --task` (only the task's folders plus an always-present `11_qa/`, hub README, SPEC, STATUS, CLAUDE.md, research layout, subagent), `archive` (never deletes, manifest), `release` (real copies, archives the previous), `status`; `--selftest` |
 | `engine/contribute.py` | Opt-in giving back: asks once per project, scrubs lessons and the pathway, preview for the user to read, sends only on yes; `--selftest` |
 | `references/studio_flow.md` | How every Kaif job runs: brief → research → routes → build → QA → handover |
 | `templates/research_log.md` | Research log format |
