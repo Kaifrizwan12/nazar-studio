@@ -22,3 +22,16 @@ jobs:
       - run: python3 nazar-packaging/engine/render_math.py --selftest
       - run: python3 nazar-shoot/engine/rigs.py --selftest
       - run: python3 nazar-story/engine/scroll.py --selftest
+  selftest-windows:
+    runs-on: windows-latest        # the research engine and the brief step must run on Windows (no fcntl)
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow numpy
+      - run: python nazar-research/engine/dataset.py --selftest
+      - run: python nazar-core/engine/scaffold.py --selftest
+      - run: python nazar-core/engine/test_tags.py
