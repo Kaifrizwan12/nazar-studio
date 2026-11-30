@@ -23,6 +23,28 @@ Every kit's research runs through this kit. Pick the profile for the job (a job 
 | nazar-voiceprint | 01 08 09 | the person's or brand's own pre-AI work (from the user), plus how the audience talks | as given |
 | nazar-story / nazar-pitch | 01 06 07 08 | best case studies in the field (Behance, studio sites), pitch decks made public, the client's market numbers | 60 |
 
+## What each kind means (the researcher checks every image against its line)
+
+`dataset.py spawn` puts these lines in the researcher's prompt (with the tier line when `--tier` is set). An image that does not fit its kind's line is refused, not kept "for now".
+
+| Kind | One-line definition |
+|---|---|
+| leader | the category's top houses' real objects (not mid-tier, not editorial art, not stock) |
+| competitor | a real, current product or pack of a direct competitor, as sold |
+| award | a real winning entry shown on the award's own or the studio's page |
+| heritage | an archive piece of the category or brand, dated, from a museum, archive or maker |
+| shelf / app-tile | a real shop shelf or display / a real app or marketplace listing tile |
+| product-anatomy | the product itself up close: layers, cross-sections, surface, ends, colour range, unit-to-unit variation |
+| structure | a real construction (how it opens, folds, closes, is made), shown in 3D or in use |
+| dieline | a flat construction drawing or die template with its fold and cut lines |
+| photo / in-use / lighting | a real photograph by a skilled photographer / the product in real use / chosen for how its light falls |
+
+The remaining kinds (mark, lettering, manual, ad, feed, street, ident, site, specimen, surface, pigment, craft and so on) have their lines in `KIND_DEFS` in `engine/dataset.py`.
+
+**Market tier.** `--tier luxury` adds a line per kind: structure and dieline = the top houses' and award-winning constructions, with supplier and print-on-demand templates capped at 3 and tagged `technical-template`; leader = the top houses' real objects only. `report --strict` fails above the cap.
+
+**Weights.** `--priority kind=N,...` gives the kinds the job depends on their own target; `--light kind,...` marks kinds the job barely uses (met at 10 images). Do not spread the floor evenly over kinds the deliverables do not need.
+
 **Product-anatomy rule.** Whenever a render, shot or mockup shows the product itself (an open pack, the product in hand, cut, poured, unwrapped), research the product, not only its pack: anatomy and cross-section diagrams (its layers and parts), close-ups of the surface (texture, grain, veins, seams, sheen), the ends and cuts, the full colour range and how units vary from one to the next, and how it sits in its pack. Minimum 20 sourced close-ups, kind `product-anatomy`, written up as a short list of physical details the model or plate must show. A 3D or AI product built from memory reads as fake; `report --strict` flags the kind when it is thin.
 
 Every profile also writes `research/summary.md` and `gaps.md`. When a later kit starts and its profile hasn't been run for this project, run just the missing angles and dataset kinds, and add to the same `research/` folder (one folder per project, growing).

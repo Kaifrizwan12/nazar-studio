@@ -192,6 +192,37 @@ def prompt_line(prompt, limit=600):
     return "Prompt: " + (s if len(s) <= limit else s[:limit] + f" ... (+{len(s) - limit} characters not shown; the whole prompt was read)")
 
 
+HEX_TAG = re.compile(r"[0-9a-fA-F]{3,8}")
+THREE_D = r"blender|cycles|maya|cinema ?4d|c4d|houdini|unreal|3ds ?max|keyshot|octane"
+
+
+def prompt_tags(prompt):
+    """The #tags in a prompt, lowercased. A hex colour such as #b08d4a is a colour, not a tag (unless it is a real tag name)."""
+    return [t.lower() for t in re.findall(r"#([A-Za-z][\w-]*)", prompt) if not (HEX_TAG.fullmatch(t) and t.lower() not in TAGS)]
+
+
+def render_hardware(prompt, tags, which=shutil.which, cpus=None, gpu=None):
+    """A blocking question when the job renders 3D (#shoot/#motion, or a named 3D tool) and this machine lacks the tool or is slow:
+    no blender on PATH, or a CPU with fewer than 6 threads and no NVIDIA/Apple GPU. None when the machine looks fine or nothing renders."""
+    low = prompt.lower()
+    named = re.search(THREE_D, low)
+    if not (named or set(tags) & {"shoot", "motion"}):
+        return None
+    cpus = cpus if cpus is not None else (os.cpu_count() or 0)
+    gpu = gpu if gpu is not None else bool(which("nvidia-smi")) or sys.platform == "darwin"
+    why = None
+    if not which("blender"):
+        why = "Blender is not on the PATH of this machine"
+    elif cpus < 6 and not gpu:
+        why = f"this machine has {cpus} CPU threads and no GPU for Cycles"
+    if not why:
+        return None
+    return ("Renders decide the plan and " + why + ". Where do the 3D renders and films run?",
+            ["On another machine or a render service (Recommended): I plan, previews here, finals there",
+             "Install Blender here and render on this CPU: slower, so lower resolution and sample counts for previews and a longer final queue",
+             "Change the brief: fewer or smaller renders, stills only, or shorter films"])
+
+
 def auto_tags(prompt):
     """The skill's own tagging step: pick the job tag(s) and the saved brand profile(s) the prompt is about, so the person doesn't have to."""
     low = re.sub(r"(?:/[\w.\-@+]+){2,}", " ", prompt.lower())       # file names are files to place, not requests
@@ -213,14 +244,14 @@ def auto_tags(prompt):
 
 def expand(prompt):
     auto_note = ""
-    if not re.search(r"(?<!\w)#[A-Za-z]", prompt):
+    if not prompt_tags(prompt):
         tg, nm, assumed = auto_tags(prompt)
         if tg or nm:
             prompt = prompt + " " + " ".join("#" + x for x in tg) + " " + " ".join("@" + x for x in nm)
             auto_note = ("AUTO-TAGGED by the skill: " + ", ".join(["#" + x for x in tg] + ["@" + x for x in nm])
                          + ("  (assumed the only saved brand: say if it is another)" if assumed else "  (correct me if this is wrong)") + "\n")
     body = _expand(prompt)
-    tg = [x.lower() for x in re.findall(r"#([A-Za-z][\w-]*)", prompt)]
+    tg = prompt_tags(prompt)
     nm = [n for n in re.findall(r"@([A-Za-z][\w-]*)", prompt) if os.path.isdir(_dir(n))]
     qs = questions(prompt, tg, nm)
     qblock = ""
@@ -244,6 +275,9 @@ def questions(prompt, tags, names):
     has_paths = bool(re.search(r"(?:/[\w.\-@+]+){2,}", prompt))
     archive_job = bool(set(tags) & {"post", "carousel", "story", "banner", "voice"})
     q = []
+    rh = render_hardware(prompt, tags)
+    if rh:
+        q.append(rh)
     if archive_job and not prof and not has_paths:
         q.append(("Where is your finished work for this brand?", ["A folder of 30+ finished pieces (Recommended): I will learn how you work from it", "I have a saved profile: tell me its @name", "I have no archive yet: ask me for the brand's rules instead"]))
     miss = missing_files(prof["assets"]) if prof else [w for _, w in BRAND_FILES]
@@ -265,7 +299,7 @@ def questions(prompt, tags, names):
 
 
 def _expand(prompt):
-    tags = [t.lower() for t in re.findall(r"#([A-Za-z][\w-]*)", prompt)]
+    tags = prompt_tags(prompt)
     names = [n for n in re.findall(r"@([A-Za-z][\w-]*)", prompt) if os.path.isdir(_dir(n))]
     jobs = [TAGS[t] for t in dict.fromkeys(tags) if t in TAGS]
     unknown = [t for t in tags if t not in TAGS]
