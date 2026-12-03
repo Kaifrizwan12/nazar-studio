@@ -17,7 +17,7 @@
       Keeps at most --max images per page (default 4: one page is never a gallery dump), refuses images whose long side is
       under --min-px (default 1000), skips near-duplicates by perceptual hash (the same shot resized, recropped or reposted;
       different angles of one model are kept), and skips og:image / header / hero images unless tagged product.
-      Warns when one page passes 10% of a kind.
+      Warns when one page passes max(4, 10%) of a kind.
   python dataset.py plan … --formats "stand-up pouch; glass jar; tin"  [--format-min 12]
       every product format the brief names gets real references (min per format; tag items with the format's slug)
   python dataset.py stop <research_dir> <kind> saturated|exhausted "<note>"
@@ -28,7 +28,7 @@
   python dataset.py report <research_dir> [--strict]   counts, thin kits, deliverables, and the quality gates; --strict exits 1
                                               until every gate passes or its item is written in gaps.md (a line naming it)
                                               gates: thin kits, formats under min, single-source kinds, one brand > 25%
-                                              of a kind, one page > 10% of a kind, priority kinds under their target, low-res photo kinds, angle/codes/summary files still templates,
+                                              of a kind, one page > max(4, 10%) of a kind, priority kinds under their target, low-res photo kinds, angle/codes/summary files still templates,
                                               deliverables todo or worlds without findings, kinds with no stop reason
                                               (a piece is not designed while its row is todo)
   python dataset.py plan|spawn … --priority leader=60,product-anatomy=80 --light shelf,app-tile   weight the research:
@@ -56,7 +56,7 @@ MIN_SIDE = 240
 MIN_PX_DEFAULT = 1000                  # harvest: long side
 MAX_PER_PAGE = 4                       # harvest: images kept from one page
 LIGHT_CAP = 10                         # a light kind counts as met at this many images
-PAGE_SHARE = 0.10                      # one page may not pass this share of a kind (kinds of CONC_MIN_KIND+ items)
+PAGE_SHARE = 0.10                      # one page may not pass max(MAX_PER_PAGE, this share + one image) of a kind (kinds of CONC_MIN_KIND+ items)
 CONC_MIN_KIND = 20
 PHASH_NEAR = 6                         # hamming distance (of 64) at or under which two shots are the same picture
 TEMPLATE_CAP = 3                       # luxury tier: supplier templates allowed in structure/dieline
@@ -380,7 +380,7 @@ def page_concentration(items, kind=None):
         for x in xs:
             pages[x.get("page") or x["url"]] = pages.get(x.get("page") or x["url"], 0) + 1
         top, n = max(pages.items(), key=lambda kv: kv[1])
-        if n / len(xs) > PAGE_SHARE:
+        if n > max(MAX_PER_PAGE, int(PAGE_SHARE * len(xs)) + 1):      # 10% of the kind, rounded up one image; never below the harvest cap
             out.append(f"kind {k}: one page holds {n}/{len(xs)} ({top[:80]}): harvest other pages")
     return out
 
@@ -644,7 +644,7 @@ Formats: {fm}. Each format needs real references (tag every item with its format
 Deliverables: {dl}. Every deliverable is in scope from round one, with every world it touches.
 Kind definitions (check EVERY image against its kind's line before keeping it; refuse what does not fit):
 {defs}
-{weights}Harvest: `dataset.py harvest … --tags …` keeps at most {MAX_PER_PAGE} images per page, long side >= {MIN_PX_DEFAULT}px, skips near-duplicates and og/header/hero art (tag product to keep). One page may hold at most {int(PAGE_SHARE * 100)}% of a kind: spread over many pages.
+{weights}Harvest: `dataset.py harvest … --tags …` keeps at most {MAX_PER_PAGE} images per page, long side >= {MIN_PX_DEFAULT}px, skips near-duplicates and og/header/hero art (tag product to keep). One page may hold at most max({MAX_PER_PAGE}, {int(PAGE_SHARE * 100)}%) of a kind: spread over many pages.
 Owner references: read {rd}/dataset/owner_refs/README.md if it exists; treat them as priority leads.
 How to work, without being asked:
 - Write tagged findings ([ARCH]/[SRC]/[KNOWN]/[TREND]/[IDEA] + URL + date) and sources after EVERY round, before the next. An image without a written finding does not count.
@@ -693,13 +693,18 @@ def selftest_harvest_quality():
     assert harvest(rd2, "http://z/", "best", fetch_page=lambda u: hh, fetch=lambda u: ims[u])[0] == 1
     rd3 = tempfile.mkdtemp(prefix="nazar_hp_"); plan(rd3, "q", ["study"])
     assert harvest(rd3, "http://z/", "best", fetch_page=lambda u: hh, fetch=lambda u: ims[u], tags=["product"], max_n=10)[0] == 4
-    # page concentration: warn and fail strict above 10% of a kind (22 of 22 from one page)
+    # page concentration: warn and fail strict above max(4, 10%) of a kind (22 of 22 from one page)
     man = json.load(open(os.path.join(rd2, "dataset", "manifest.json")))
     man["items"] = [dict(kind="leader", page="http://one/p", url=f"http://one/{i}.jpg", source=f"s{i % 4}", tags=[], w=1500, h=1000) for i in range(22)]
     json.dump(man, open(os.path.join(rd2, "dataset", "manifest.json"), "w"))
     assert page_concentration(man["items"]) and any(x.startswith("page:leader") for x in gates(rd2))
     man["items"] = [dict(x, page=f"http://one/p{i % 11}") for i, x in enumerate(man["items"])]      # 2 per page = 9%
     assert not page_concentration(man["items"])
+    def _conc(n, total):
+        its = [dict(kind="k", page="http://p/a" if i < n else f"http://p/o{i}", url=f"http://p/{i}.jpg") for i in range(total)]
+        return bool(page_concentration(its))
+    # the per-page cap (4) is never a failure; above it, 10% of the kind rules
+    assert not _conc(4, 22) and _conc(5, 22) and not _conc(5, 40) and _conc(6, 40)
 
 
 def selftest_weights_tier():
