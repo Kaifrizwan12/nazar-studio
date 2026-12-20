@@ -306,7 +306,8 @@ class Sheet:
     def text_note(self, x, y, s, size=3, colour=None):
         """Small hand-set annotation in a system font (use the core engine for real brand type)."""
         colour = colour or self.ink
-        self._add(colour, f'<text x="{x}" y="{y}" font-family="Space Mono, monospace" font-size="{size}" fill="{colour}">{s}</text>')
+        (x, y), = self.place([(x, y)])                 # placed like everything else inside a group (upright, not rotated)
+        self._add(colour, f'<text x="{x:.3f}" y="{y:.3f}" font-family="Space Mono, monospace" font-size="{size}" fill="{colour}">{s}</text>')
 
     # ---- output
     def svg(self, grain=False):
@@ -376,6 +377,8 @@ def _selftest():
     with s.group(dx=100):
         with s.group(rot=90): ok(s.place([(1, 0)]), [(100, 1)], "nested: inner rotate, outer move")
     ok(s.place([(1, 1)]), [(1, 1)], "group restored after exit")
+    with s.group(dx=50, dy=20): s.text_note(1, 2, "t")
+    assert 'x="51.000" y="22.000"' in s.order[-1][1], "text_note is placed by the group"
     with s.group(rot=90): s.stroke([(0, 0), (10, 0)], width=1, taper=0, pressure="even")
     xs = [float(v.split(",")[0]) for v in s.order[-1][1].split('d="M')[1].split('"')[0].replace("L", "").replace("Z", "").split()]
     assert max(abs(x) for x in xs) < 1.5, "stroke drawn inside a group is placed (vertical, near x=0)"
@@ -386,7 +389,7 @@ def _selftest():
     b = box(0, 0, 10, 4, 6, ang=90, k=1)
     ok(b["front"], [(0, 0), (10, 0), (10, 4), (0, 4)], "box front is the front rectangle")
     ok(b["top"][2], (10, -6), "box top recedes up at 90°")
-    print("ink.py selftest: 14 checks PASS")
+    print("ink.py selftest: 15 checks PASS")
 
 if __name__ == "__main__" and "--selftest" in sys.argv:
     _selftest()
