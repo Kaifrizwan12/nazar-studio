@@ -12,6 +12,13 @@ their slot so every object stands on the same baseline.
     python series.py render state.json out/shelf --px 2800 [--labels "{n:03d}"]
     python series.py strips out/shelf.png --at 0.25 0.5 0.75 --profile behance    # or --rows 4 (equal cuts)
     python series.py --selftest
+Free placement (packed shelves, like a real one): instead of a fixed slot, a filled entry can be a pose
+    {"file": "pieces/014.svg", "row": 0, "x": 120, "rot": -12, "scale": 1.1, "z": 3, "dy": 0, "pivot": "bottom"}
+on a shelf row ("rows": [{"y": baseline_mm, "x0": .., "x1": ..}]). x is the bottom-centre on the plank; "lie": "right"|"left" lays it on its side
+on the plank (footprint centred on x); rot tilts it about the pivot (bottom | bottom-left | bottom-right: lean on a neighbour); z orders overlaps (higher = in front); dy lifts it
+(lying on top of another piece). `autopack` fills in x for poses without one, shoulder to shoulder (negative gap = overlap).
+    python series.py pose state.json 14 pieces/014.svg --row 0 --rot -12 --z 3      # x from autopack when omitted
+Pieces need a tight viewBox (the object fills its sheet's width and stands on its bottom edge).
 Profiles: behance (2800 px wide, under 32 MP and 10 MB per image; the project's spacing must be set to 0 by hand).
 Never deletes; every write goes to a new file or a new slot.
 """
@@ -53,13 +60,47 @@ def place(svg, rect, align="bottom"):
     par = {"bottom": "xMidYMax meet", "centre": "xMidYMid meet"}[align]
     return f'<svg x="{x:.3f}" y="{y:.3f}" width="{w:.3f}" height="{h:.3f}" viewBox="{vb}" preserveAspectRatio="{par}">{body}</svg>'
 
+def _vb(svg):
+    return [float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
+
+def place_pose(svg, pose, row_y):
+    """A piece at its pose: bottom-centre on (x, row_y - dy), scaled, rotated about the pivot, in the piece's own units."""
+    vb, body = _inner(svg); vx, vy, vw, vh = _vb(svg)
+    k = pose.get("scale", 1.0); w, h = vw * k, vh * k
+    bx, by = pose["x"], row_y - pose.get("dy", 0.0)
+    if pose.get("lie"):                       # lying on its side on the plank, footprint (= its height) centred on x
+        if pose["lie"] == "left": sx = pose["x"] - h / 2 - w; rot, px = 90.0, sx + w      # top points right
+        else: sx = pose["x"] + h / 2; rot, px = -90.0, sx                                  # top points left
+        bx = sx + w / 2
+    else:
+        rot = pose.get("rot", 0.0)
+        px = {"bottom": bx, "bottom-left": bx - w / 2, "bottom-right": bx + w / 2}[pose.get("pivot", "bottom")]
+    return (f'<g transform="rotate({rot:.3f} {px:.3f} {by:.3f})">'
+            f'<svg x="{bx - w / 2:.3f}" y="{by - h:.3f}" width="{w:.3f}" height="{h:.3f}" viewBox="{vb}" overflow="visible">{body}</svg></g>')
+
+def autopack(state, gap=0.6, base_dir="."):
+    """Give every pose without an x a place right after the previous piece on its row (in day order)."""
+    ends = {}
+    for key in sorted(state["filled"], key=int):
+        e = state["filled"][key]
+        if not isinstance(e, dict): continue
+        r = state["rows"][e["row"]]; svg = open(os.path.join(base_dir, e["file"])).read()
+        vb = _vb(svg); w = (vb[3] if e.get("lie") else vb[2]) * e.get("scale", 1.0)   # lying: footprint = height
+        if "x" not in e: e["x"] = ends.get(e["row"], r.get("x0", 0)) + gap + w / 2
+        ends[e["row"]] = max(ends.get(e["row"], r.get("x0", 0)), e["x"] + w / 2)
+    return state
+
 def compose(state, labels=None, base_dir="."):
     W, H = state["size"]
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">']
     if state.get("background"):
         parts.append(place(open(os.path.join(base_dir, state["background"])).read(), [0, 0, W, H], "centre"))
-    for i, rect in enumerate(state["slots"], 1):
+    poses = sorted(((int(k), e) for k, e in state["filled"].items() if isinstance(e, dict)), key=lambda t: (t[1].get("z", 0), t[0]))
+    for _, e in poses:
+        parts.append(place_pose(open(os.path.join(base_dir, e["file"])).read(), e, state["rows"][e["row"]]["y"]))
+    for i, rect in enumerate(state.get("slots", []), 1):
         f = state["filled"].get(str(i))
+        if isinstance(f, dict): continue
         if f: parts.append(place(open(os.path.join(base_dir, f)).read(), rect, state.get("align", "bottom")))
         elif labels:
             x, y, w, h = rect
@@ -118,7 +159,20 @@ def _selftest():
     st = {"size": [40, 20], "slots": grid_slots(4, 2, 10, 10), "filled": {"2": "p.svg"}}
     svg = compose(st, labels="{n:03d}", base_dir=d)
     assert svg.count("<svg") == 2 and ">001<" in svg and ">002<" not in svg, "filled slot gets the piece, empty ones the label"
-    print("series.py selftest: 10 checks PASS")
+    pz = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 20"><rect width="10" height="20"/></svg>'
+    for n in ("a", "b", "c"): open(os.path.join(d, n + ".svg"), "w").write(pz)
+    st2 = {"size": [100, 50], "rows": [{"y": 40, "x0": 5}], "filled": {
+        "1": {"file": "a.svg", "row": 0}, "2": {"file": "b.svg", "row": 0, "rot": -15, "pivot": "bottom-right", "z": 2},
+        "3": {"file": "c.svg", "row": 0, "scale": 0.5, "dy": 20}}}
+    autopack(st2, gap=0, base_dir=d)
+    assert st2["filled"]["1"]["x"] == 10 and st2["filled"]["2"]["x"] == 20, "autopack: shoulder to shoulder"
+    g = place_pose(pz, st2["filled"]["2"], 40)
+    assert 'rotate(-15.000 25.000 40.000)' in g and 'x="15.000" y="20.000"' in g, "pose: bottom-right pivot, stands on the plank"
+    svg2 = compose(st2, base_dir=d)
+    assert svg2.index('rotate(-15') > svg2.index('y="10.000"'), "higher z is drawn later (in front)"
+    lie = place_pose(pz, {"x": 50, "lie": "right"}, 40)
+    assert 'rotate(-90.000 60.000 40.000)' in lie and 'x="60.000"' in lie, "lie: rotated onto the plank, footprint centred on x"
+    print("series.py selftest: 14 checks PASS")
 
 
 if __name__ == "__main__":
@@ -137,6 +191,17 @@ if __name__ == "__main__":
         st = json.load(open(a[1]))
         if a[2] in st["filled"]: sys.exit(f"slot {a[2]} already holds {st['filled'][a[2]]}; never overwritten")
         st["filled"][a[2]] = a[3]; json.dump(st, open(a[1], "w"), indent=1); print(f"slot {a[2]} ← {a[3]}")
+    elif a[0] == "pose":
+        st = json.load(open(a[1]))
+        if a[2] in st["filled"]: sys.exit(f"day {a[2]} already placed; never overwritten")
+        e = {"file": a[3], "row": (opt("--row", 1, int) or [0])[0]}
+        if "--lie" in a: e["lie"] = opt("--lie", 1, str)[0]
+        for k in ("x", "rot", "scale", "dy"):
+            if f"--{k}" in a: e[k] = opt(f"--{k}")[0]
+        if "--z" in a: e["z"] = opt("--z", 1, int)[0]
+        if "--pivot" in a: e["pivot"] = opt("--pivot", 1, str)[0]
+        st["filled"][a[2]] = e; autopack(st, base_dir=os.path.dirname(os.path.abspath(a[1])))
+        json.dump(st, open(a[1], "w"), indent=1); print(f"day {a[2]} ← {e}")
     elif a[0] == "render":
         st = json.load(open(a[1])); px = (opt("--px", 1, int) or [2800])[0]
         print(render(st, a[2], px, (opt("--labels", 1, str) or [None])[0], os.path.dirname(os.path.abspath(a[1]))))
