@@ -153,6 +153,36 @@ def box(x, y, w, h, d, ang=30.0, k=0.5):
     side = [(x + w, y, 0.0), (x + w, y, d), (x + w, y + h, d), (x + w, y + h, 0.0)]
     return {"front": oblique(front, ang, k), "top": oblique(top, ang, k), "side": oblique(side, ang, k)}
 
+
+def _densify(P, step=0.5):
+    out = []
+    for i in range(len(P)):
+        a, b = P[i], P[(i + 1) % len(P)]; k = max(1, int(np.linalg.norm(b - a) / step))
+        out += [a + (b - a) * t / k for t in range(k)]
+    return np.array(out)
+
+def _longest_run(mask):
+    """Indices of the longest circular run of True values, in order."""
+    n = len(mask)
+    if not mask.any(): return []
+    if mask.all(): return list(range(n))
+    start = int(np.argmin(mask))                     # begin scanning just after a False
+    best, cur = [], []
+    for k in range(1, n + 1):
+        i = (start + k) % n
+        if mask[i]: cur.append(i)
+        else:
+            if len(cur) > len(best): best = cur
+            cur = []
+    return best if len(best) >= len(cur) else cur
+
+def _crescent_poly(P, Q):
+    inside = lambda pts, poly: np.array([point_in_poly(x, y, poly) for x, y in pts])
+    a = _longest_run(~inside(P, [tuple(q) for q in Q]))
+    b = _longest_run(inside(Q, [tuple(p) for p in P]))
+    if len(a) < 2: return None
+    return np.vstack([P[a], Q[b][::-1]]) if b else P[a]
+
 class Sheet:
     def __init__(self, w, h, paper="#F4EFE6", ink="#1A1917", seed=1, hand=1.0):
         self.w, self.h, self.paper, self.ink = w, h, paper, ink
@@ -249,6 +279,22 @@ class Sheet:
         self._add(colour, f'<path d="{d}" fill="{colour}" fill-opacity="{opacity}"/>')
         self.stats["flats"] += 1
         return [tuple(q) for q in p]
+
+    def crescent(self, pts, colour, shift=(-1.2, -1.2), smooth=True, n=10, opacity=1.0):
+        """A hard-edged shade or light crescent: the part of the shape a copy shifted by `shift` leaves uncovered.
+        Shade: shift TOWARD the light (the crescent lands on the far side). Light: shift AWAY from it, smaller.
+        Computed as a real outline (S outside S+shift, then S+shift inside S, reversed), so it stays vector and
+        prints at any size. Best on convex outlines (cups, fruit, bottles, balls); on a concave outline it takes
+        the largest crescent. Method credit: cloveric/claude-drawing-skill (MIT), sticker.py."""
+        kp = self._key(self.place(pts), True)
+        P = catmull_rom(kp, n=n, closed=True) if smooth else _densify(np.array(kp))
+        Q = P + np.array(shift)
+        poly = _crescent_poly(P, Q)
+        if poly is None: return None
+        d = "M" + " L".join(f"{x:.3f},{y:.3f}" for x, y in poly) + " Z"
+        self._add(colour, f'<path d="{d}" fill="{colour}" fill-opacity="{opacity}"/>')
+        self.stats["flats"] += 1
+        return poly
 
     def shape(self, pts, smooth=True, n=10):
         """The polygon a set of key points describes (for hatch/stipple clipping), without drawing."""
@@ -390,7 +436,10 @@ def _selftest():
     b = box(0, 0, 10, 4, 6, ang=90, k=1)
     ok(b["front"], [(0, 0), (10, 0), (10, 4), (0, 4)], "box front is the front rectangle")
     ok(b["top"][2], (10, -6), "box top recedes up at 90°")
-    print("ink.py selftest: 15 checks PASS")
+    c = Sheet(40, 40, hand=0)
+    cr = c.crescent(ellipse_pts(20, 20, 10, 10, n=24), "#000", shift=(-3, 0))
+    assert cr is not None and cr[:, 0].min() > 12 and cr[:, 0].max() <= 30.5, "shade crescent sits on the far (right) side"
+    print("ink.py selftest: 16 checks PASS")
 
 if __name__ == "__main__" and "--selftest" in sys.argv:
     _selftest()
