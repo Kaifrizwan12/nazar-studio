@@ -318,7 +318,8 @@ class Sheet:
                  '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.10 0"/></filter>'
                  f'<rect width="{self.w}" height="{self.h}" filter="url(#grain)"/>')
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}mm" height="{self.h}mm" viewBox="0 0 {self.w} {self.h}">'
-                f'<rect width="{self.w}" height="{self.h}" fill="{self.paper}"/>{body}{g}</svg>')
+                + (f'<rect width="{self.w}" height="{self.h}" fill="{self.paper}"/>' if self.paper else "")   # paper=None: transparent (a piece to place in a series)
+                + f'{body}{g}</svg>')
 
     def save(self, base, px=2400, riso=False, misregister=0.5, overprint=False):
         """Write base.svg (vector) and base.png.

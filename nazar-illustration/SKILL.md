@@ -44,6 +44,11 @@ Read `../nazar-core/SKILL.md` first. **The user's prompt leads; take only what t
 - helpers: `ellipse_pts`, `arc_pts`, `catmull_rom`
 - `with s.group(dx, dy, rot, pivot, scale):` places a whole object (rotate, move, scale) in local coordinates; line widths stay fixed, so line weight is consistent across a series. Groups nest.
 - 3/4 view: `box(x, y, w, h, d)` gives the front, top and side faces; `rect3d`, `rotate3d` (hinges: laptop screens, book covers, lids) and `oblique` project to the page. A 2D rotation is not a 3D recline: open things with `rotate3d`.
-- `python engine/ink.py --selftest` (known answers, in CI)
+- `python engine/ink.py --selftest` (known answers, in CI). `Sheet(paper=None)` draws a transparent piece for a series.
+
+## Series engines (collections, daily/weekly series)
+- `engine/style_lock.py`: the one-page style sheet as JSON. `st.sheet()` gives a Sheet whose `fill`/`line` accept only palette names and line roles (an off-palette colour raises); `style_lock.py check style.json *.svg` flags off-palette colours, too many colours per piece, and drift (colours only one piece uses).
+- `engine/parts.py`: 15 everyday objects on a baseline (cup, mug, bottle, can, jar, book, plant, shoe, ball, teapot, phone, fruit, ticket, pot, candle) + `pack()` for rows. For layout mockups and as bases to dress; a real piece still gets its own drawing.
+- `engine/series.py`: slots (grid or section-ordered blocks, e.g. 8×4 month blocks), fill one slot at a time (never overwrites), render the whole collection over ONE container SVG (shelf, rack, cabinet) with pieces standing bottom-centre, label empty slots, cut into seamless strips per platform profile (`behance`: 2800 px wide, under 32 MP and 10 MB).
 
 Examples: `python examples/pencil_cursor.py` → `exports/illustration/`.
