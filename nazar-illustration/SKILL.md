@@ -12,6 +12,13 @@ Read `../nazar-core/SKILL.md` first. **The user's prompt leads; take only what t
 - **Struggles:** complex figurative scenes (several people, clothes on bodies, precise hand actions) and photorealism. Make at most 3–4 honest rounds, then simplify the concept, **and** offer a ready image prompt for the advanced version (to be used only with the client's written approval). The `examples/helping_hands.py` stress test, with its Gemini prompt in the header notes, shows this route.
 - Cute for its own sake reads childish. Keep Kaif's register: sober, one wink.
 
+## Everyday objects and series
+For object illustrations (spots, collections, daily or weekly series), read `references/objects.md` (read at a glance, charm without a face, the one-page style sheet, drift checks, the ship checklist) and `references/colour.md` (palette frame, value first, Chevreul's contrasts, print-made palettes, 11 measured palettes). Short version:
+- Silhouette test first. One view, one defining feature, built on a type solid.
+- Three line weights, one light for the whole series; shade and highlight are each one flat shape.
+- One twist per object, and the object stays whole. A prop or garment reads; posture alone rarely does. No faces by default.
+- Palette: one ground, 2–3 flats, one accent under 15%, one neutral. Settle value before hue. Lock it in hex, rotate within it, never add a colour.
+
 ## Rules
 1. **Concept lock first.** At the top of the scene script, write the idea in one sentence, the focal point, the light, the budget (paper + ink + 3–5 flats + one accent; 3 line weights) and what it must say. Propose 2–3 concepts and let Kaif pick before drawing anything sizeable.
 2. **Draw like a hand** (`engine/ink.py`):
