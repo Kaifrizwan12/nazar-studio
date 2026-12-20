@@ -22,6 +22,7 @@ jobs:
       - run: python3 nazar-packaging/engine/render_math.py --selftest
       - run: python3 nazar-shoot/engine/rigs.py --selftest
       - run: python3 nazar-story/engine/scroll.py --selftest
+      - run: python3 nazar-illustration/engine/ink.py --selftest
   selftest-windows:
     runs-on: windows-latest        # the research engine and the brief step must run on Windows (no fcntl)
     env:
