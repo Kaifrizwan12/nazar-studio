@@ -5,7 +5,8 @@
 --cuts: panel boundaries in px (top | growing middle | bottom). Writes root/daily/<date>/ (page + panels) and
 root/live_now/ (what is published now), and says which panels changed, i.e. the only ones to re-upload.
 Everything is built in a working folder first; a date that exists is kept as <date>_v1, _v2 (--redo).
---watch N: panel number (0 = top) that must NOT change; warns if it did. Limits checked: 2800 px wide, 10 MB, 32 MP."""
+--watch N: panel number (1 = top) that must NOT change; warns if it did. Limits checked: 2800 px wide, 10 MB, 32 MP.
+Cannot: upload anything, or see whether a seam shows on the platform (check that on a phone)."""
 import datetime, os, shutil, sys
 from PIL import Image, ImageChops
 Image.MAX_IMAGE_PIXELS = None
@@ -58,4 +59,4 @@ if __name__ == "__main__":
     if not a or a[0] == "--selftest": _selftest(); sys.exit()
     ch = publish(a[0], a[1], a[2], [int(x) for x in a[a.index("--cuts") + 1].split(",")], "--redo" in a)
     print("re-upload only:", ", ".join(ch) or "nothing changed")
-    if "--watch" in a and f"panel_{int(a[a.index('--watch') + 1]) + 1}.jpg" in ch: print("WARNING: a panel that should stay fixed changed")
+    if "--watch" in a and f"panel_{int(a[a.index('--watch') + 1])}.jpg" in ch: print("WARNING: a panel that should stay fixed changed")

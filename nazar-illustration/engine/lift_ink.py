@@ -3,6 +3,7 @@
 
     python lift_ink.py photo.jpg ink.png [--pen 0]     # white ink on black; --pen N adds N px to both sides of every stroke
 Removes shadows and paper (divides by the paper brightness), drops specks, keeps dots and full stops.
+Cannot: read the words, flatten a tilted page (do that first), or lift faint pencil. Very small dots (under 20 px) are dropped as specks. Needs scipy.
 collide(a, b) says whether two placed word masks touch (tails into the next line)."""
 import sys
 import numpy as np

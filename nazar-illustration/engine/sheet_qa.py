@@ -16,6 +16,8 @@ Machine checks
   balance     visual weight left vs right half and top vs bottom (ink + saturated area)              P3 > 18 %
   panels      Behance cut lines that slice through an object (P3 with zero-gap panels; P2 if gaps)    P3
   repeat      same object family on consecutive days in neighbouring cubbies                         P3
+The palette is read from the layout JSON ("palette": [...]); without one a default pop palette is used.
+Cannot: tell whether a drawing reads, is funny or looks human: that is what the eye checks are for.
 Eye checks (the qa sheet; answer each PASS/FAIL in the report): see EYE below.
 """
 import json, os, re, sys
@@ -75,7 +77,7 @@ def run(base, day=None):
 
     if "<text" in svg: F.append(("P2", "font", f"{svg.count('<text')} system-font text element(s): letter with strokes"))
 
-    pal = np.array([hexrgb(h) for h in PALETTE])
+    pal = np.array([hexrgb(h) for h in lay.get("palette") or PALETTE])
     small = np.asarray(img.resize((img.width // 4, img.height // 4))).reshape(-1, 3).astype(int)
     d = np.min(np.abs(small[:, None, :] - pal[None]).sum(2), 1)
     off = (d > 90).mean()
@@ -152,6 +154,8 @@ def _selftest():
     got = {ck for lv, ck, _ in F if lv != "ok"}
     ok = [("font caught", "font" in got), ("clash caught", "clash" in got), ("panel cut caught", "panels" in got),
           ("report written", os.path.exists(base + "_qa.md")), ("qa sheet written", os.path.exists(base + "_qa.jpg"))]
+    lay = json.load(open(base + "_layout.json")); lay["palette"] = ["#000000"]; json.dump(lay, open(base + "_layout.json", "w"))
+    ok.append(("project palette used", any(lv == "P2" and ck == "palette" for lv, ck, _ in run(base)[0])))
     for k, v in ok: print(("PASS " if v else "FAIL ") + k)
     assert all(v for _, v in ok); print(f"sheet_qa selftest: {len(ok)}/{len(ok)}")
 

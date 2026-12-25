@@ -4,6 +4,7 @@
     from seat import drawn_box, seat
     box = drawn_box(image, background)             # (x0, y0, x1, y1, visual centre x) of the pixels that differ
     k, dx, dy = seat(box, cell, fill=.88)          # scale and move so it stands on the cell floor, optically centred
+Cannot: know what the object stands on (a trailing cable or shadow counts as the base), or judge likeness and style.
 Render the object ALONE on one flat key colour, measure it, then draw it into the page with k, dx, dy (x' = x*k + dx)."""
 import sys
 import numpy as np

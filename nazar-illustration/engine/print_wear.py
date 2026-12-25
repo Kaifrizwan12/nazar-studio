@@ -4,6 +4,7 @@
 Every mark is tied to its place on the page, so on a growing page a finished part never changes when something is added below.
 
     python print_wear.py in.png out.png [--k 1.0] [--y0 0] [--width-ref 2800] [--ink 2D1D1B] [--paper FEF7E6]
+Cannot: judge whether the look suits the job, or keep fine detail under about 8 px at full size. Needs scipy (the warp and distance maps).
 k: 0 clean .. 1 worn .. 1.5 battered. y0: where this picture starts on the full page (px), so separate panels share one print."""
 import sys
 import numpy as np
