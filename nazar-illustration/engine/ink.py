@@ -296,6 +296,20 @@ class Sheet:
         self.stats["flats"] += 1
         return poly
 
+    def filled(self, pts, colour, width=1.0, smooth=True, line=None, n=10, **stroke_kw):
+        """Fill + outline from ONE set of hand-placed points, so colour never spills past the line (clean-line looks).
+        stroke_kw go to stroke (pressure, taper...); smooth=False keeps corners."""
+        kp = self._key(self.place(pts), True)
+        hand, M = self.hand, self._M
+        self.hand, self._M = 0, np.eye(3)               # keys are already placed and hand-moved
+        try:
+            self.flat(kp, colour, smooth=smooth, n=n)
+            stroke_kw.setdefault("corners", not smooth)
+            self.stroke(kp, width=width, closed=True, colour=line, n=n * 2 if smooth else n, **stroke_kw)
+        finally:
+            self.hand, self._M = hand, M
+        return kp
+
     def shape(self, pts, smooth=True, n=10):
         """The polygon a set of key points describes (for hatch/stipple clipping), without drawing."""
         pts = self.place(pts)
@@ -439,7 +453,11 @@ def _selftest():
     c = Sheet(40, 40, hand=0)
     cr = c.crescent(ellipse_pts(20, 20, 10, 10, n=24), "#000", shift=(-3, 0))
     assert cr is not None and cr[:, 0].min() > 12 and cr[:, 0].max() <= 30.5, "shade crescent sits on the far (right) side"
-    print("ink.py selftest: 16 checks PASS")
+    f = Sheet(20, 20, seed=3, hand=1.0); n0 = len(f.order)
+    with f.group(dx=5): k = f.filled([(1, 1), (8, 1), (8, 8), (1, 8)], "#f00", smooth=False)
+    fill_d = f.order[n0][1]; assert f"{k[0][0]:.3f},{k[0][1]:.3f}" in fill_d and min(x for x, _ in k) > 5, "fill uses the same placed keys as the line"
+    assert f.hand == 1.0 and np.array_equal(f._M, np.eye(3)), "filled restores hand and placement"
+    print("ink.py selftest: 18 checks PASS")
 
 if __name__ == "__main__" and "--selftest" in sys.argv:
     _selftest()

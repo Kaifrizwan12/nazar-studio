@@ -19,6 +19,12 @@ on the plank (footprint centred on x); rot tilts it about the pivot (bottom | bo
 (lying on top of another piece). `autopack` fills in x for poses without one, shoulder to shoulder (negative gap = overlap).
     python series.py pose state.json 14 pieces/014.svg --row 0 --rot -12 --z 3      # x from autopack when omitted
 Pieces need a tight viewBox (the object fills its sheet's width and stands on its bottom edge).
+Repeats that GROW instead of duplicating (one object carries every day it happened):
+    "grows": {"books": {"file": "pieces/books_{n}.svg", "days": [3, 17, 40], "label": "study", "row": 0, "x": 60, ...pose}}
+  the piece for n = len(days) is placed (draw one file per count: books_1, books_2 ...).
+    python series.py grow state.json books 41               # add a day to a growing object (never removes one)
+    python series.py index state.json                       # day -> what was added -> where, as Markdown
+Day tags: a pose may carry "tag": "043" (or a grows entry tags its newest day) drawn small beside the piece.
 Profiles: behance (2800 px wide, under 32 MP and 10 MB per image; the project's spacing must be set to 0 by hand).
 Never deletes; every write goes to a new file or a new slot.
 """
@@ -90,14 +96,39 @@ def autopack(state, gap=0.6, base_dir="."):
         ends[e["row"]] = max(ends.get(e["row"], r.get("x0", 0)), e["x"] + w / 2)
     return state
 
+def grown_entries(state):
+    """Growing objects as ordinary poses, using the file for their current count; newest day as the tag."""
+    out = []
+    for gid, g in state.get("grows", {}).items():
+        n = len(g["days"])
+        if not n: continue
+        e = {k: v for k, v in g.items() if k not in ("days", "file", "label")}
+        e["file"] = g["file"].format(n=n); e.setdefault("tag", f'{max(g["days"]):03d}'); out.append((max(g["days"]), e))
+    return out
+
+def tag_svg(e, row_y, colour="#2A2522", size=2.4):
+    if not e.get("tag"): return ""
+    x, y = e["x"] + e.get("tag_dx", 0), row_y - e.get("dy", 0) + size * 1.3 + e.get("tag_dy", 0)
+    return (f'<text x="{x:.3f}" y="{y:.3f}" font-family="Space Mono, monospace" font-size="{size}" text-anchor="middle" '
+            f'fill="{colour}">{e["tag"]}</text>')
+
+def index(state):
+    rows = [(int(k), e.get("label") or os.path.basename(e["file"]), "row %d" % e.get("row", 0)) for k, e in state["filled"].items() if isinstance(e, dict)]
+    for gid, g in state.get("grows", {}).items():
+        for i, d in enumerate(sorted(g["days"]), 1): rows.append((d, f'{g.get("label", gid)} ({i})', gid))
+    return "| day | added | where |\n|---|---|---|\n" + "\n".join(f"| {d:03d} | {a} | {w} |" for d, a, w in sorted(rows))
+
 def compose(state, labels=None, base_dir="."):
     W, H = state["size"]
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">']
     if state.get("background"):
         parts.append(place(open(os.path.join(base_dir, state["background"])).read(), [0, 0, W, H], "centre"))
-    poses = sorted(((int(k), e) for k, e in state["filled"].items() if isinstance(e, dict)), key=lambda t: (t[1].get("z", 0), t[0]))
-    for _, e in poses:
-        parts.append(place_pose(open(os.path.join(base_dir, e["file"])).read(), e, state["rows"][e["row"]]["y"]))
+    poses = [(int(k), e) for k, e in state["filled"].items() if isinstance(e, dict)] + grown_entries(state)
+    tags = []
+    for _, e in sorted(poses, key=lambda t: (t[1].get("z", 0), t[0])):
+        ry = state["rows"][e["row"]]["y"]
+        parts.append(place_pose(open(os.path.join(base_dir, e["file"])).read(), e, ry)); tags.append(tag_svg(e, ry, state.get("tag_colour", "#2A2522"), state.get("tag_size", 2.4)))
+    parts += tags
     for i, rect in enumerate(state.get("slots", []), 1):
         f = state["filled"].get(str(i))
         if isinstance(f, dict): continue
@@ -172,7 +203,12 @@ def _selftest():
     assert svg2.index('rotate(-15') > svg2.index('y="10.000"'), "higher z is drawn later (in front)"
     lie = place_pose(pz, {"x": 50, "lie": "right"}, 40)
     assert 'rotate(-90.000 60.000 40.000)' in lie and 'x="60.000"' in lie, "lie: rotated onto the plank, footprint centred on x"
-    print("series.py selftest: 14 checks PASS")
+    for n in (1, 2): open(os.path.join(d, f"bk_{n}.svg"), "w").write(pz)
+    st3 = {"size": [100, 50], "rows": [{"y": 40}], "filled": {}, "grows": {"bk": {"file": "bk_{n}.svg", "days": [3, 9], "row": 0, "x": 20, "label": "study"}}}
+    g3 = compose(st3, base_dir=d)
+    assert ">009<" in g3 and g3.count("<svg") == 2, "a growing object is drawn once, tagged with its newest day"
+    assert "| 003 | study (1) |" in index(st3) and "| 009 | study (2) |" in index(st3), "index lists every day of a growing object"
+    print("series.py selftest: 16 checks PASS")
 
 
 if __name__ == "__main__":
@@ -202,6 +238,12 @@ if __name__ == "__main__":
         if "--pivot" in a: e["pivot"] = opt("--pivot", 1, str)[0]
         st["filled"][a[2]] = e; autopack(st, base_dir=os.path.dirname(os.path.abspath(a[1])))
         json.dump(st, open(a[1], "w"), indent=1); print(f"day {a[2]} ← {e}")
+    elif a[0] == "grow":
+        st = json.load(open(a[1])); g = st.setdefault("grows", {})[a[2]]
+        if int(a[3]) in g["days"]: sys.exit(f"day {a[3]} already on {a[2]}")
+        g["days"].append(int(a[3])); json.dump(st, open(a[1], "w"), indent=1); print(f"{a[2]}: {len(g['days'])} days")
+    elif a[0] == "index":
+        print(index(json.load(open(a[1]))))
     elif a[0] == "render":
         st = json.load(open(a[1])); px = (opt("--px", 1, int) or [2800])[0]
         print(render(st, a[2], px, (opt("--labels", 1, str) or [None])[0], os.path.dirname(os.path.abspath(a[1]))))

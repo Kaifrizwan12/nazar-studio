@@ -18,14 +18,17 @@ from ink import Sheet, ellipse_pts
 
 PAL = {"ink": "#1E1B18", "light": "#FBF6EC", "a": "#E0442B", "a_d": "#B5321F", "b": "#F2B632", "c": "#3B6FB6",
        "c_d": "#2C548C", "leaf": "#4F9A5B", "clay": "#C8673C", "dark": "#5B3A22", "glass": "#8FB0DE", "teal": "#2E8C83",
-       "pink": "#EE9AA8", "orange": "#F59E2B", "w": 0.7}
+       "pink": "#EE9AA8", "orange": "#F59E2B", "w": 0.7, "pressure": "swell", "taper": 0.25}
+# A style_lock palette can drive the parts: pal = {**PAL, "a": st.c("coral"), ..., "w": st.w(), "pressure": "even", "taper": 0}
 
+
+def _lk(pal): return {"pressure": pal.get("pressure", "swell"), "taper": pal.get("taper", 0.25)}
 
 def _p(s, pts, col, pal, smooth=False, lw=None):
-    s.flat(pts, col, smooth=smooth); s.stroke(pts, width=lw or pal["w"], closed=True, corners=not smooth, colour=pal["ink"])
+    s.filled(pts, col, width=lw or pal["w"], smooth=smooth, line=pal["ink"], **_lk(pal))
 
 def _e(s, cx, cy, rx, ry, col, pal, lw=None):
-    e = ellipse_pts(cx, cy, rx, ry, n=12); s.flat(e, col); s.stroke(e, width=lw or pal["w"], closed=True, colour=pal["ink"])
+    s.filled(ellipse_pts(cx, cy, rx, ry, n=12), col, width=lw or pal["w"], smooth=True, line=pal["ink"], **_lk(pal))
 
 def highlight(s, x, y0, y1, pal, w=None):
     """One flat highlight stroke on the lit side (light upper-left by default)."""
