@@ -13,7 +13,7 @@ Rules applied (see references/clutter_composition.md): uneven cubby widths; span
 of a cubby and are seated on its floor; tall things may poke 10% over the top lip; hero tilt ±6°; no two neighbouring
 cubbies share the main object colour (checked by QA, not forced here); tags on the lip, not on the object.
 """
-import math
+import math, sys
 from ink import Sheet, ellipse_pts as E
 from pop import Pop
 
@@ -276,3 +276,24 @@ class Page:
                 self.tag((bx[0], 0, bx[2], base + 2.6), day, size=self.tag_size)
             x += wd * (1 - overlap) + gap; i += 1
         return boxes, items[i:]
+
+
+def _selftest():
+    from objects import Kit
+    s = Sheet(200, 160, paper="#FEF7E6", ink="#2D1D1B", hand=0, seed=3); p = Pop(s, line=0.6, seed=3); pg = Page(p, Kit(p), 200, 160)
+    pg.border(t=10); pg.wall()
+    cubs = pg.unit(30, 30, 140, rows=[[1, 1.2, 0.9], [1.3, 1]], row_h=[45, 45], legs=False)
+    assert len(cubs) == 5 and all(c[2] > c[0] and c[3] > c[1] for c in cubs), "one cubby per cell"
+    for i, (cub, name) in enumerate(zip(cubs, ("vessel", "shoe", "plant", "books", "phone")), 1):
+        a, b, c, d = cub; x0, y0, x1, y1 = pg.fit(cub, name, day=i)
+        assert x0 > a - 1 and x1 < c + 1, (name, "stays between the side walls")
+        assert y1 < d + 1.5 and y0 > b - 0.2 * (d - b), (name, "stands on the floor, pokes out a little at most")
+        assert (x1 - x0) * (y1 - y0) > 0.25 * (c - a) * (d - b), (name, "is not lost in its cubby")
+    boxes, left = pg.pack([("vessel", {}, 1), ("books", {}, 2), ("shoe", {}, 3)] * 6, 10, 190, 150, 24, dry=True)
+    assert boxes and left and all(b[2] <= 190.6 for b in boxes), "pack stops at the edge and hands back the rest"
+    assert "<text" not in s.svg(), "day numbers are drawn, not typeset"
+    print("shelf.py selftest: 5 cubbies + packing PASS")
+
+
+if __name__ == "__main__" and "--selftest" in sys.argv:
+    _selftest()

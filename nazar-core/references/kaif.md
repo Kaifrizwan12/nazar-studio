@@ -93,6 +93,19 @@ Kaif's personal taste is a dial, not a default. Offer it as at least one route w
 - **He wants the loop:** build → look at it yourself → fix → repeat, without waiting, and log every learning in the skill as you go.
 - **Every flagged mistake becomes a checkbox.** Keep a `FAMILY_RULES.md` per job (front, back, print, renders, scenes, copy). When work is delegated to subagents, they must audit against it before rendering and report pass/fail per item. He hates paying twice for the same mistake on another pack.
 
+## Observed on illustration and hand-written work (2026-12)
+- **The name is Kaif.** Never shorten or change it.
+- **A picture sent back is the answer.** If an earlier draft comes back, even with few words, restore it and refine it. Do not offer a new direction.
+- **Own voice, own hand.** Text in Kaif's name starts from Kaif's own words and stays as plain as Kaif talks: not poetic, not polished into ad copy. Use real handwriting and the real signature, big enough to be seen.
+- **Readable first.** Handwriting and unorthodox layouts are welcome until a word can't be read. Then the word wins.
+- **Not cluttered, not sterile.** "Clean" means fewer things, not a smooth digital finish. Keep the line a bit haggard.
+- **Unorthodox means one strong idea.** Once the idea is picked, all pieces of a set share it. Only what belongs to the piece changes.
+- **Option rounds stay at the project's level of craft,** and fix the fault that was named.
+- **Inspiration, not copy.** Look at every reference supplied; never skip one, never trace one.
+- **Finish means finish.** On "finalise": fix what is open, check, pack, hand over. Say long waits before they start and offer the quick version.
+- **Where is it?** Give the full path to the one file that matters, first. Then the rest.
+- **Separate jobs stay separate:** own folder, one zip, removed when Kaif says it is sent.
+
 ## Review habits (learned on BAGH v02)
 - Show a preview before any commit; push only on a clear yes. Stop a running build the moment a flaw is flagged.
 - Structure must be physically true: check every view against how the pack is made (seals, gussets, folds). Say what the converter's dieline and white sample will settle.

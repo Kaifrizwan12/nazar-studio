@@ -45,6 +45,13 @@ def test_studio_brief_uses_full_prompt():
     assert "Job: a campaign" in out and "Job: packaging" in out and "Job: a website" in out, out[:600]
 
 
+def test_daily_illustration_series_is_tagged():
+    tg, _, _ = tags.auto_tags("a year-long illustrated journal: one drawn object every day on a shelf")
+    assert "illustration" in tg and "series" in tg and "motion" not in tg, tg
+    assert "series" not in tags.auto_tags("a landing page website for a bakery that bakes a fresh loaf every day, with Office 365")[0]
+    assert "Job: a long series" in tags.expand("one drawing a day #series")
+
+
 def test_hex_colours_are_not_tags():
     p = "palette #b08d4a, #f4f1ea and #b3202a on the dial, 3 posters #campaign"
     assert tags.prompt_tags(p) == ["campaign"], tags.prompt_tags(p)

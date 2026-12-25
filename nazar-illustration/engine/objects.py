@@ -13,7 +13,7 @@ Rules baked in (from the pop-line study):
 Families: vessel (mug, cup, glass, bottle, pot, can) · books · phone · laptop · cards · plant · shoe · party ·
 figure (lying, camera). Traces: steam, stain, crumbs, drips, motion, sweat, zzz, confetti, sparkles.
 """
-import math
+import math, sys
 from ink import ellipse_pts as E
 
 PAL = dict(cream="#FEF7E6", sky="#9CD1FC", pink="#FEC5D4", coral="#FE8A76", sage="#84B291", butter="#FDE8BA",
@@ -371,3 +371,26 @@ class Kit:
         # far hand: only the index finger on the shutter shows (the rest is behind the body of the camera)
         p.part(p.capsule(X(3.5, -63.2), X(8.5, -62.6), 2.0 * k), c["skin"], smooth=False)
         return (X(-14, 0)[0], X(0, -73)[1], X(21, 0)[0], 1)
+
+
+def _selftest():
+    """Every family draws, returns a real footprint, and scales with its size."""
+    import inspect
+    from ink import Sheet
+    from pop import Pop
+    fams = {"vessel": "h", "wine": "h", "books": "w", "phone": "h", "laptop": "w", "cards": "h", "plant": "h", "shoe": "w",
+            "party": "h", "figure_lying": "w", "figure_camera": "h"}
+    for name, kw in fams.items():
+        w = []
+        for size in (20.0, 40.0):
+            s = Sheet(100, 100, paper="#FFFFFF", ink="#000000", hand=0, seed=1); n0 = len(s.order)
+            x0, y0, x1, y1 = getattr(Kit(Pop(s, line=0.6, seed=1)), name)(**{kw: size})
+            assert x1 > x0 and y1 > y0 and len(s.order) > n0, name
+            assert kw in inspect.signature(getattr(Kit, name)).parameters, name
+            w.append((x1 - x0) if kw == "w" else (y1 - y0))
+        assert 1.5 < w[1] / w[0] < 2.5, (name, w)
+    print(f"objects.py selftest: {len(fams)} families PASS")
+
+
+if __name__ == "__main__" and "--selftest" in sys.argv:
+    _selftest()

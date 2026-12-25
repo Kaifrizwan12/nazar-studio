@@ -58,4 +58,11 @@ For object illustrations (spots, collections, daily or weekly series), read `ref
 - `engine/parts.py`: 15 everyday objects on a baseline (cup, mug, bottle, can, jar, book, plant, shoe, ball, teapot, phone, fruit, ticket, pot, candle) + `pack()` for rows. For layout mockups and as bases to dress; a real piece still gets its own drawing.
 - `engine/series.py`: slots (grid or section-ordered blocks, e.g. 8×4 month blocks), fill one slot at a time (never overwrites), render the whole collection over ONE container SVG (shelf, rack, cabinet) with pieces standing bottom-centre, label empty slots, cut into seamless strips per platform profile (`behance`: 2800 px wide, under 32 MP and 10 MB).
 
+- `engine/pop.py`: the pop-line look (one even warm-black line, flat fills, patterns, hands as one silhouette, faces). `engine/objects.py`: object families with a size and an after-state (half drunk, muddy, charging). `engine/shelf.py`: a bordered page with an uneven shelf unit that seats any family in any cell. `engine/sheet_qa.py`: checks for a sheet that grows day by day, plus an eye checklist.
+- Read `references/clutter_composition.md` before placing more than about 6 objects in one picture.
+- Clean-line looks: `hand` at most 0.15, no taper, even pressure, and `filled()` so colour never spills past the line.
+
+## Real handwriting
+For letters, signed notes and hand-written titles use the person's own hand, never a script font: `references/handwriting.md`.
+
 Examples: `python examples/pencil_cursor.py` → `exports/illustration/`.

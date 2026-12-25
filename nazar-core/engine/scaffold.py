@@ -112,6 +112,10 @@ def _tasks(arg):
 
 
 def init(brand, tasks, root=".", new_brand=False, layout_spec=None):
+    if not brand.strip() or brand.startswith("-"):
+        raise SystemExit(f"'{brand}' is not a project name. Usage: scaffold.py init \"<name>\" --task <tasks>")
+    if os.path.isdir(os.path.join(root, "nazar-core", "engine")):
+        raise SystemExit("this is the skills folder itself: run init from the project's own folder (or give --root)")
     made = []
     N = layout(root, layout_spec)
     keys = sorted({k for t in tasks for k in TASKS[t][2] + (TASKS[t][3] if new_brand else [])} | {"11"})   # every project gets a QA folder
@@ -235,6 +239,12 @@ def selftest():
         _parse_layout("02=../outside"); raise AssertionError("escaped the root")
     except SystemExit:
         pass
+    for bad, where in (("--help", tempfile.mkdtemp()), ("Brand", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))):
+        try:
+            init(bad, ["piece"], where)
+        except SystemExit:
+            continue
+        raise AssertionError(f"init accepted {bad} in {where}")          # a flag is not a name; never scaffold inside the skills folder
     print("SELFTEST PASS")
 
 
@@ -243,7 +253,7 @@ if __name__ == "__main__":
     def opt(k, d=None):
         return a[a.index(k) + 1] if k in a else d
     root = opt("--root", ".")
-    if not a or a[0] in ("-h", "--help"):
+    if not a or a[0] in ("-h", "--help") or "-h" in a or "--help" in a:
         print(__doc__)
     elif a[0] == "--selftest":
         selftest()

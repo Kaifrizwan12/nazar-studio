@@ -2,7 +2,7 @@
 shading but solid ink side planes, white pill highlights, patterned fills (stripes, checker, camo, speckle),
 big sausage-finger hands, minimal faces, and an analogue finish (grain, dust dots, white scratches, faded hues).
 
-Measured from contemporary pop-line editorial illustration (see references/pop_line.md):
+Measured from contemporary pop-line editorial illustration (how to arrange many of them: references/clutter_composition.md):
   line   = 0.10-0.16 % of the page width on dense posters, 0.33-0.36 % on single scenes; never tapered, round caps
   ink    = warm near-black (#2D1D1B), not neutral
   planes = the side/underside of a 3D object is solid ink: contrast from planes, never from tone
@@ -391,8 +391,9 @@ class Pop:
 
 
 # ---------- analogue finish
-def texture(src, dst, seed=3, noise=7.0, dust=1 / 9000, flecks=1 / 30000, fade=0.04, ink=INK, paper="#FEF7E6"):
-    """Grain on every fill, sparse dark dust dots, thin white scratch flecks, and a slight fade toward the paper.
+def texture(src, dst, seed=3, noise=7.0, dust=0, flecks=0, fade=0.04, ink=INK, paper="#FEF7E6"):
+    """Grain on every fill and a slight fade toward the paper. Optional: dark dust dots (dust=1/9000) and white scratch flecks
+    (flecks=1/30000), off by default: scattered on faces and empty areas they read as dirt.
     Densities are per pixel (resolution independent). Writes dst (PNG or JPEG by extension)."""
     from PIL import Image, ImageDraw
     rng = np.random.default_rng(seed)
