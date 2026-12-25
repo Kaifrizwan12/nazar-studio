@@ -88,3 +88,10 @@ Graphic design and illustration are full of patterns no engine measures. So the 
 - **Concept first:** every illustration starts with a one-sentence idea, a focal point, a light direction and a budget.
 - **Honest about limits:** for complex scenes, Claude also hands you a ready image prompt (used only with client approval).
 
+### A series that grows
+For a daily journal, a 365 project or a collection wall: one page that gets a new entry and never loses an old one. Guide: [`growing_series.md`](../nazar-illustration/references/growing_series.md).
+- **`pop.py`, `objects.py`, `shelf.py`:** a flat pop-line look, everyday objects with a size, and a container that seats them. `style_lock.py`, `parts.py` and `series.py` lock a style and fill slots.
+- **`seat.py`:** sizes and centres each drawing by what is really drawn. **`sheet_qa.py`:** checks every render.
+- **`print_wear.py`:** a hand-pulled print finish with no dots, fixed to the page so old entries stay identical.
+- **`grow.py`:** saves each day separately, never overwrites, and names the only panel to re-upload.
+- **`lift_ink.py`:** real handwriting from a phone photo, and a check for lines that touch ([`handwriting.md`](../nazar-illustration/references/handwriting.md)).
