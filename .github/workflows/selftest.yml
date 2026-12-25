@@ -30,6 +30,10 @@ jobs:
       - run: python3 nazar-illustration/engine/objects.py --selftest
       - run: python3 nazar-illustration/engine/shelf.py --selftest
       - run: python3 nazar-illustration/engine/sheet_qa.py --selftest
+      - run: python3 nazar-illustration/engine/print_wear.py --selftest
+      - run: python3 nazar-illustration/engine/seat.py --selftest
+      - run: python3 nazar-illustration/engine/grow.py --selftest
+      - run: python3 nazar-illustration/engine/lift_ink.py --selftest
   selftest-windows:
     runs-on: windows-latest        # the research engine and the brief step must run on Windows (no fcntl)
     env:

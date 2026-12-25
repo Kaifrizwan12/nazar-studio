@@ -62,7 +62,10 @@ For object illustrations (spots, collections, daily or weekly series), read `ref
 - Read `references/clutter_composition.md` before placing more than about 6 objects in one picture.
 - Clean-line looks: `hand` at most 0.15, no taper, even pressure, and `filled()` so colour never spills past the line.
 
+## Growing series (a page that gets one entry a day)
+Read `references/growing_series.md`. Engines: `engine/seat.py` (size and centre by the drawn pixels), `engine/print_wear.py` (hand-printed finish that stays stable as the page grows), `engine/grow.py` (versioned daily panels, only the changed one to re-upload).
+
 ## Real handwriting
-For letters, signed notes and hand-written titles use the person's own hand, never a script font: `references/handwriting.md`.
+For letters, signed notes and hand-written titles use the person's own hand, never a script font: `references/handwriting.md`, with `engine/lift_ink.py` to lift the ink from a photo and find touching lines.
 
 Examples: `python examples/pencil_cursor.py` → `exports/illustration/`.

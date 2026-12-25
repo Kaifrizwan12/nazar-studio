@@ -82,6 +82,8 @@ TASKS = {
                   ["packaging", "dieline", "shoot"], ["00", "01", "04", "08", "09", "10"], ["02", "03"]),
     "rebrand":   ("brief > research (current assets: fame x uniqueness) > keep/change/drop > strategy if positioning moves > mark refresh > system > rollout > release",
                   ["strategy", "logo", "brand-book"], ["00", "01", "02", "03", "09", "10"], []),
+    "series":    ("brief > research > style sheet > one finished entry > container > dry run of a month > daily loop (draw, QA, publish on a yes) > weekly consistency QA",
+                  ["illustration", "story", "social"], ["00", "01", "03", "05", "11"], []),
     "social":    ("brief > research (feeds, competitors, culture) > pillars > backdrops > templates > first posts > playbook",
                   ["social", "backdrops"], ["00", "01", "05", "09"], ["03"]),
     "campaign":  ("brief > research (place, street media, culture) > idea + routes > key visual > adaptations > mockups in place > release",

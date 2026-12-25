@@ -13,3 +13,4 @@
 - 2026-12-23 · Four versions of a personal letter failed with drawn or typeset letters; the owner's own handwriting worked in the first round · `references/handwriting.md`.
 - 2026-12-25 · Joined words copied straight from a note could not be read at page size · owner: "some words not readable" · `handwriting.md` section 4: spell tight small words letter by letter, test at 400 px.
 - 2026-12-25 · Making the pen heavier left bright specks around strokes that should have had no ink: the ink map was cut to the old stroke width. Found only at 100 % · `handwriting.md` section 4: margin wider than the added width, look at 100 % after every change of pen.
+- 2026-12-26 · Techniques proven on a daily-series job were left inside one project · the owner asked for them in the kit · `print_wear.py`, `seat.py`, `grow.py`, `lift_ink.py` with selftests; `references/growing_series.md`; `series` task in the scaffold.

@@ -28,6 +28,9 @@ Read `../nazar-core/SKILL.md` and `../nazar-core/references/kaif.md` (especially
 | 5 | Content: reels structures, captions, launch plan (`references/content.md`) | the first 9–12 posts |
 | 6 | Playbook for the team (`references/playbook.md`), QA | `exports/social-playbook.pdf`, `assets/social/` |
 
+## Living projects
+One post or project that grows daily: `../nazar-illustration/references/growing_series.md` (panel sizes, what to re-upload, when to publish).
+
 ## Files
 - `references/intake.md`: questions
 - `references/strategy.md`: audit, pillars, formats, rhythm, the "dial-up" route

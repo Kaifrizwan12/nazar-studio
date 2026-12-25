@@ -79,6 +79,9 @@ Read the prompt and the brief first. Name the task in one line ("a pack range fo
 | The next round starts | the previous release folders go to `_archive/` (`scaffold.py archive <path> "<why>"`); only the latest release stays at the root |
 | Final print files approved | `04_packaging/print-production/` only |
 
+## Handing over
+A zip another person or agent will edit: `handover.md`.
+
 ## 5. Giving back (opt-in, open-source users)
 The skills improve from real work. People who clone them are asked **once per project** whether they want to share what their project taught the kits. The default is no, and nothing leaves the machine without a yes to the exact text.
 1. **Ask once** at the start: `contribute.py ask`, then record the answer with `contribute.py set yes|no|later`. A no is never asked again for that project; later is asked again at the next release.
