@@ -42,5 +42,8 @@ Read `../nazar-core/SKILL.md` first. **The user's prompt leads; take only what t
 - `save(base, riso=True)`: print look, occlusion kept
 - `save(..., overprint=True)`: true riso overprint
 - helpers: `ellipse_pts`, `arc_pts`, `catmull_rom`
+- `with s.group(dx, dy, rot, pivot, scale):` places a whole object (rotate, move, scale) in local coordinates; line widths stay fixed, so line weight is consistent across a series. Groups nest.
+- 3/4 view: `box(x, y, w, h, d)` gives the front, top and side faces; `rect3d`, `rotate3d` (hinges: laptop screens, book covers, lids) and `oblique` project to the page. A 2D rotation is not a 3D recline: open things with `rotate3d`.
+- `python engine/ink.py --selftest` (known answers, in CI)
 
 Examples: `python examples/pencil_cursor.py` → `exports/illustration/`.

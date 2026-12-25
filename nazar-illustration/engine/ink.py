@@ -10,6 +10,15 @@ Use it from a scene script (see examples/), not as a filter:
     s.stipple(shape, n=900, r=0.25)                                 # Poisson-disk stipple
     s.save("out/scene")                                             # .svg (vector) + .png (+ riso grain if layers used)
 
+Objects in place (rotate, move, scale a whole object without rewriting its points; line widths stay the same):
+    with s.group(dx=120, dy=0, rot=-10, pivot=(20, 86)):            # everything inside is drawn in local coords
+        s.flat(sole, CREAM); s.stroke(sole, closed=True)
+Boxes and things that open (laptops, books, lids), in oblique 3/4 view: x right, y down, z into the page:
+    f = box(10, 40, 80, 8, 50)                                      # {"front", "top", "side"}: draw side, top, front
+    lid = rotate3d(rect3d(10, 40, 80, 0, 50, plane="xz"), "x", 100, pivot=(0, 40, 50))  # a hinged lid opened 100°
+    s.flat(oblique(lid), GREY)
+Self-test: python ink.py --selftest
+
 Rules baked in (from the research in references/method.md):
   - Strokes are filled outlines (width × pressure curve, tapered ends), never a uniform stroke-width.
   - Paths go through centripetal Catmull–Rom splines (alpha 0.5: no cusps or loops) with LOW-frequency wobble only.
@@ -18,7 +27,7 @@ Rules baked in (from the research in references/method.md):
   - Flats are offset from the line like misregistered print. One accent colour is the default budget.
 Dependencies: numpy, Pillow, CairoSVG (all in nazar-core/engine/requirements.txt).
 """
-import math, os, random
+import contextlib, math, os, random, sys
 import numpy as np
 
 # ------------------------------------------------------------------ geometry helpers
@@ -108,6 +117,42 @@ def _clip_line(poly, p0, d, L):
 
 # ------------------------------------------------------------------ the sheet
 
+
+# ------------------------------------------------------------------ 3/4 view (oblique) helpers
+# x right, y down (like the page), z into the page. Oblique (cabinet) projection: depth goes up and to the right at
+# `ang` degrees, shortened by k. Not true perspective, on purpose: it keeps parallel edges parallel, the way
+# mid-century object illustration and patent drawings do, and it is easy to read at thumbnail size.
+def oblique(pts3, ang=30.0, k=0.5):
+    a = math.radians(ang); cx, cy = k * math.cos(a), k * math.sin(a)
+    return [(x + z * cx, y - z * cy) for x, y, z in pts3]
+
+def rect3d(x, y, w, h, d=0.0, plane="xy", z=0.0):
+    """Four corners of a flat rectangle in 3D. plane xy: w × h facing us at depth z; xz: w × d lying flat at height y."""
+    if plane == "xy": return [(x, y, z), (x + w, y, z), (x + w, y + h, z), (x, y + h, z)]
+    if plane == "xz": return [(x, y, z), (x + w, y, z), (x + w, y, z + d), (x, y, z + d)]
+    raise ValueError("plane must be xy or xz")
+
+def rotate3d(pts3, axis, deg, pivot=(0.0, 0.0, 0.0)):
+    """Rotate 3D points about a line through pivot parallel to axis ('x', 'y' or 'z'). Use 'x' for hinges along the
+    width (laptop screens, book covers, box lids)."""
+    a = math.radians(deg); c, s_ = math.cos(a), math.sin(a); px, py, pz = pivot; out = []
+    for x, y, z in pts3:
+        x, y, z = x - px, y - py, z - pz
+        if axis == "x": y, z = y * c - z * s_, y * s_ + z * c
+        elif axis == "y": x, z = x * c + z * s_, -x * s_ + z * c
+        elif axis == "z": x, y = x * c - y * s_, x * s_ + y * c
+        else: raise ValueError("axis must be x, y or z")
+        out.append((x + px, y + py, z + pz))
+    return out
+
+def box(x, y, w, h, d, ang=30.0, k=0.5):
+    """A box seen in 3/4 view. (x, y) is the front face's top-left; returns the three visible faces as 2D point lists.
+    Paint order: side, top, front (or top, side, front); fill each face, then stroke the outline with corners=True."""
+    front = rect3d(x, y, w, h, z=0.0)
+    top = [(x, y, 0.0), (x + w, y, 0.0), (x + w, y, d), (x, y, d)]
+    side = [(x + w, y, 0.0), (x + w, y, d), (x + w, y + h, d), (x + w, y + h, 0.0)]
+    return {"front": oblique(front, ang, k), "top": oblique(top, ang, k), "side": oblique(side, ang, k)}
+
 class Sheet:
     def __init__(self, w, h, paper="#F4EFE6", ink="#1A1917", seed=1, hand=1.0):
         self.w, self.h, self.paper, self.ink = w, h, paper, ink
@@ -116,6 +161,27 @@ class Sheet:
         self.layers = {}                      # colour → list of svg elements (for riso separation)
         self.order = []                       # paint order of (colour, element)
         self.stats = {"strokes": 0, "flats": 0, "hatch_lines": 0, "dots": 0}
+        self._M = np.eye(3)                   # current placement (see group)
+
+    @contextlib.contextmanager
+    def group(self, dx=0.0, dy=0.0, rot=0.0, pivot=(0.0, 0.0), scale=1.0):
+        """Place an object: inside the block, points given to stroke/flat/shape are local, then scaled and rotated
+        (degrees, clockwise on the page) about pivot and moved by (dx, dy). Groups nest. Line widths and flat offsets
+        are NOT scaled, so line weight stays the same across a series. hatch/stipple take polygons already on the
+        sheet (use shape() inside the group to get one)."""
+        a = math.radians(rot); c, s_ = math.cos(a), math.sin(a); px, py = pivot
+        to_p = np.array([[1, 0, -px], [0, 1, -py], [0, 0, 1.0]])
+        rs = np.array([[c * scale, -s_ * scale, 0], [s_ * scale, c * scale, 0], [0, 0, 1.0]])
+        back = np.array([[1, 0, px + dx], [0, 1, py + dy], [0, 0, 1.0]])
+        prev = self._M; self._M = prev @ back @ rs @ to_p
+        try: yield self
+        finally: self._M = prev
+
+    def place(self, pts):
+        """Local points → sheet points under the current group."""
+        if np.array_equal(self._M, np.eye(3)): return [tuple(map(float, p[:2])) for p in pts]
+        P = np.c_[np.asarray(pts, dtype=float)[:, :2], np.ones(len(pts))] @ self._M.T
+        return [tuple(q) for q in P[:, :2]]
 
     def _add(self, colour, el):
         self.layers.setdefault(colour, []).append(el)
@@ -134,7 +200,7 @@ class Sheet:
         """A pen/brush line through key points. pressure: 'swell' (thick middle), 'even', 'start' (heavy start),
         'end', or a list of 0-1 values per key point."""
         colour = colour or self.ink
-        kp = self._key(pts, closed)
+        kp = self._key(self.place(pts), closed)
         if closed and overshoot is None: overshoot = 0.04 * self.hand   # a real hand rarely lands exactly on its start
         if corners:                       # straight runs between key points (boxes, folds, tools): no spline rounding
             seq = kp + (kp[:1] if closed else [])
@@ -176,7 +242,7 @@ class Sheet:
     # ---- fills
     def flat(self, pts, colour, offset=(0.0, 0.0), smooth=True, n=10, opacity=1.0):
         """A flat colour area through key points, offset like misregistered print (offset in mm)."""
-        kp = self._key(pts, True)
+        kp = self._key(self.place(pts), True)
         p = catmull_rom(kp, n=n, closed=True) if smooth else np.array(kp)
         p = p + np.array(offset)
         d = "M" + " L".join(f"{x:.3f},{y:.3f}" for x, y in p) + " Z"
@@ -186,6 +252,7 @@ class Sheet:
 
     def shape(self, pts, smooth=True, n=10):
         """The polygon a set of key points describes (for hatch/stipple clipping), without drawing."""
+        pts = self.place(pts)
         return [tuple(q) for q in (catmull_rom(pts, n=n, closed=True) if smooth else np.array(pts))]
 
     # ---- tone
@@ -239,7 +306,8 @@ class Sheet:
     def text_note(self, x, y, s, size=3, colour=None):
         """Small hand-set annotation in a system font (use the core engine for real brand type)."""
         colour = colour or self.ink
-        self._add(colour, f'<text x="{x}" y="{y}" font-family="Space Mono, monospace" font-size="{size}" fill="{colour}">{s}</text>')
+        (x, y), = self.place([(x, y)])                 # placed like everything else inside a group (upright, not rotated)
+        self._add(colour, f'<text x="{x:.3f}" y="{y:.3f}" font-family="Space Mono, monospace" font-size="{size}" fill="{colour}">{s}</text>')
 
     # ---- output
     def svg(self, grain=False):
@@ -295,3 +363,33 @@ class Sheet:
             out = ImageChops.multiply(out, inked)
         out.save(base + ".png")
         return base
+
+
+def _selftest():
+    """Known answers for placement and the 3/4 helpers (no rendering, runs in a second)."""
+    ok = lambda a, b, msg: (_ for _ in ()).throw(AssertionError(msg)) if not np.allclose(a, b, atol=1e-6) else None
+    s = Sheet(100, 100, hand=0)
+    ok(s.place([(3, 4)]), [(3, 4)], "no group = identity")
+    with s.group(dx=10, dy=5): ok(s.place([(0, 0)]), [(10, 5)], "translate")
+    with s.group(rot=90): ok(s.place([(1, 0)]), [(0, 1)], "rot 90 is clockwise on the page (y down)")
+    with s.group(rot=180, pivot=(10, 10)): ok(s.place([(12, 10)]), [(8, 10)], "rotate about pivot")
+    with s.group(scale=2, pivot=(5, 5)): ok(s.place([(6, 5)]), [(7, 5)], "scale about pivot")
+    with s.group(dx=100):
+        with s.group(rot=90): ok(s.place([(1, 0)]), [(100, 1)], "nested: inner rotate, outer move")
+    ok(s.place([(1, 1)]), [(1, 1)], "group restored after exit")
+    with s.group(dx=50, dy=20): s.text_note(1, 2, "t")
+    assert 'x="51.000" y="22.000"' in s.order[-1][1], "text_note is placed by the group"
+    with s.group(rot=90): s.stroke([(0, 0), (10, 0)], width=1, taper=0, pressure="even")
+    xs = [float(v.split(",")[0]) for v in s.order[-1][1].split('d="M')[1].split('"')[0].replace("L", "").replace("Z", "").split()]
+    assert max(abs(x) for x in xs) < 1.5, "stroke drawn inside a group is placed (vertical, near x=0)"
+    ok(oblique([(5, 7, 0)]), [(5, 7)], "z=0 is unchanged")
+    ok(oblique([(0, 0, 10)], ang=0, k=0.5), [(5, 0)], "depth at 0° goes right by k·z")
+    ok(rotate3d([(0, 0, 1)], "x", 90), [(0, -1, 0)], "hinge on x: depth swings up (y down page)")
+    ok(rotate3d([(1, 0, 0)], "z", 90), [(0, 1, 0)], "z rotation matches the page's clockwise group rotation")
+    b = box(0, 0, 10, 4, 6, ang=90, k=1)
+    ok(b["front"], [(0, 0), (10, 0), (10, 4), (0, 4)], "box front is the front rectangle")
+    ok(b["top"][2], (10, -6), "box top recedes up at 90°")
+    print("ink.py selftest: 15 checks PASS")
+
+if __name__ == "__main__" and "--selftest" in sys.argv:
+    _selftest()
