@@ -7,7 +7,7 @@ nazar-core/engine/tags.py: short prompts with tags. A person tags what is releva
   @name   a saved brand profile: what `studio.py learn` measured (format, grounds, accent, voice, devices) plus the brand's EXACT files
           (backdrops, logo, mascot), so they are never pasted into a prompt again.
   #tag    the kind of job. Only that job's kits and rules are loaded, not every kit: #carousel #post #story #banner #packaging #logo
-          #billboard #campaign #web #motion #strategy #pitch #voice #shoot #casestudy #study.
+          #billboard #campaign #web #motion #strategy #pitch #voice #shoot #casestudy #study #illustration #series.
   always  the generic rules (the person's prompt leads, logos never redrawn, AI imagery needs the client's written yes, ...).
 
     python tags.py brand save NAME OUT_FOLDER           # keep a learn run as the profile NAME (in ~/.nazar/brands/NAME)
@@ -60,6 +60,12 @@ TAGS = {
     "casestudy": dict(job="a case study (Behance, client PDF, awards)", kits=["nazar-story (deck.py, composers.py, references/case_study_playbook.md)", "nazar-study (teardown, look.py set)", "nazar-pitch (handover write-up)"],
                       rules=["Teardown first; one idea and one device per page; every front and back once.", "Write the project text (title, one line, seven blocks, fields, tags, tools, credits, status)."],
                       chain="teardown -> flatplan -> build -> owner contact sheet -> look.py set -> project text"),
+    "illustration": dict(job="illustration drawn in code", kits=["nazar-illustration (ink.py, pop.py; references/craft.md, objects.md, colour.md)", "nazar-colour"],
+                         rules=["Study references for their grammar, never copy them.", "Show one finished piece early; every option stays at the level of craft of the project."],
+                         chain="references -> style sheet (`style_lock.py`) -> one finished piece -> owner's OK -> the rest -> look at 100 %"),
+    "series": dict(job="a long series (one piece a day or a week)", kits=["nazar-illustration (style_lock.py, objects.py, series.py, shelf.py, sheet_qa.py; references/clutter_composition.md)"],
+                   rules=["Lock the style and the container before piece 1; a new piece never moves or rescales an old one.", "Dry-run a full month with invented entries before the start date.", "Test every new piece on the whole sheet, not alone."],
+                   chain="style sheet -> container -> dry run -> daily loop -> `sheet_qa.py` on every render"),
     "study": dict(job="back-engineering references into a target look", kits=["nazar-study (look.py, reading_light.md, teardown.md, archives)"], rules=["Study, never copy: references are data; 6-20 from at least 3 makers."], chain="refs -> look.py set -> recipe cards -> TARGET.md"),
     "voice": dict(job="writing or scripts in the person's own voice", kits=["nazar-voiceprint (words and story layers)"], rules=["The person's word that the work is theirs counts; label the pattern by era."], chain="ingest -> analyze -> confirm loop -> PATTERN.md"),
 }
@@ -180,6 +186,7 @@ def show(name):
 AUTO = [("carousel", r"carousel|swipe|multi-?slide"), ("story", r"\bstor(?:y|ies)\b"), ("banner", r"banner|cover photo|header image"),
         ("post", r"\bposts?\b|\bslides?\b|instagram|tiktok|linkedin|feed|social"),
         ("shoot", r"product (?:shot|shoot|photo)|photo ?shoot|pack ?shot|hyper.?real|flat.?lay|nano banana"), ("casestudy", r"case stud|behance|award entry"),
+        ("illustration", r"\billustrat(?:e|ed|ion|ions|or)\b|\bdoodles?\b"), ("series", r"\bdaily (?:series|drawing|illustration)s?\b|\b365[- ](?:days?|project|drawings?)\b|year-?long (?:\w+ )?(?:series|project|journal)|\b(?:draw\w*|illustrat\w*|sketch\w*)\b[^.]{0,30}\b(?:a|every|each) day\b"),
         ("study", r"back.?engineer|reverse.?engineer|recipe card"),
         ("packaging", r"packag|label|carton|dieline|pouch|sachet|\btin\b"), ("logo", r"(?:design|make|create|redo|refresh|draw)\s+(?:a\s+|my\s+|the\s+)?(?:new\s+)?(?:logo|wordmark)|brand book|rebrand"),
         ("billboard", r"billboard|out-of-home|\booh\b|hoarding|signage"), ("campaign", r"campaign|key visual|\bposters?\b"), ("web", r"website|landing page|web page"), ("motion", r"animat|motion|video|\bidents?\b"),

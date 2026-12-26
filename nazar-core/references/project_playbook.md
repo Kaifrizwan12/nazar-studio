@@ -7,7 +7,7 @@ For anyone who clones the skills into an empty project and a brand walks in. Not
 your-project/
   .claude/skills/        the cloned nazar skills (this repo)
 ```
-1. Name the task (section 2), then `python .claude/skills/nazar-core/engine/scaffold.py init "<Brand or working name>" --task <task>[,<task>]` (tasks: identity packaging rebrand social campaign web motion shoot piece; add `--new-brand` when the brand has no identity yet; `scaffold.py tasks` lists the recipes).
+1. Name the task (section 2), then `python .claude/skills/nazar-core/engine/scaffold.py init "<Brand or working name>" --task <task>[,<task>]` (tasks: identity packaging rebrand social campaign web motion shoot series piece; add `--new-brand` when the brand has no identity yet; `scaffold.py tasks` lists the recipes).
    If the client or brief sets its own folder map, pass it once: `--layout "02=02_brand/strategy,03=02_brand,04=03_packaging,08=04_photo,archive=99_archive"` (keys 00-10 and archive). It is saved in `.claude/nazar.json`, and `archive`, `release` and `status` follow it from then on. The brief's map wins over the default names.
    It creates **only the folders that task needs**, plus a hub `README.md`, `SPEC.md`, `STATUS.md`, a filled-in `CLAUDE.md`, `.gitignore` and `_archive/MANIFEST.md`. It also installs the `nazar-researcher` subagent and lays out `01_research/` for the task's research profiles. It never overwrites an existing file. When a new task arrives, run it again: it adds what's missing.
 2. `git init`. Keep the repo private: it is client work.
@@ -47,6 +47,7 @@ Read the prompt and the brief first. Name the task in one line ("a pack range fo
 | **Website / landing page** | brief → research (competitor and leader sites, customers) → structure → design → build → audit | 00 01 03 (+ web/) |
 | **Motion / film** | brief → research (idents in the category, specs) → storyboard → stills for review → render → platform exports | 00 01 08 |
 | **Shoot / product imagery** | brief → research (the best photography of the category) → shot plan → plates → composites → realism gates | 00 01 08 |
+| **Series** (one new entry a day or week) | brief → research → style sheet → one finished entry → container → dry run of a month → daily loop (draw, QA, publish on a yes) → weekly consistency QA | 00 01 03 05 11 |
 | **Single piece** (one post, one label, one deck) | brief → a short research pass → make → QA | only where the piece lives |
 
 **When tasks stack** (a brand grows from packaging into social, then a campaign), run `scaffold.py init --jobs <new job>` again: it adds the new folders and the new research profile, and keeps everything that exists. The research folder grows; it is never restarted.
@@ -78,6 +79,9 @@ Read the prompt and the brief first. Name the task in one line ("a pack range fo
 | A version is sent | `scaffold.py release <out_dir> <BRAND> vNN [--kind CLIENT|BEHANCE]` copies the deliverables to the root as real copies (a rebuild can never rewrite them) and archives the previous release; the version is frozen |
 | The next round starts | the previous release folders go to `_archive/` (`scaffold.py archive <path> "<why>"`); only the latest release stays at the root |
 | Final print files approved | `04_packaging/print-production/` only |
+
+## Handing over
+A zip another person or agent will edit: `handover.md`.
 
 ## 5. Giving back (opt-in, open-source users)
 The skills improve from real work. People who clone them are asked **once per project** whether they want to share what their project taught the kits. The default is no, and nothing leaves the machine without a yes to the exact text.

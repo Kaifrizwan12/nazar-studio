@@ -153,6 +153,36 @@ def box(x, y, w, h, d, ang=30.0, k=0.5):
     side = [(x + w, y, 0.0), (x + w, y, d), (x + w, y + h, d), (x + w, y + h, 0.0)]
     return {"front": oblique(front, ang, k), "top": oblique(top, ang, k), "side": oblique(side, ang, k)}
 
+
+def _densify(P, step=0.5):
+    out = []
+    for i in range(len(P)):
+        a, b = P[i], P[(i + 1) % len(P)]; k = max(1, int(np.linalg.norm(b - a) / step))
+        out += [a + (b - a) * t / k for t in range(k)]
+    return np.array(out)
+
+def _longest_run(mask):
+    """Indices of the longest circular run of True values, in order."""
+    n = len(mask)
+    if not mask.any(): return []
+    if mask.all(): return list(range(n))
+    start = int(np.argmin(mask))                     # begin scanning just after a False
+    best, cur = [], []
+    for k in range(1, n + 1):
+        i = (start + k) % n
+        if mask[i]: cur.append(i)
+        else:
+            if len(cur) > len(best): best = cur
+            cur = []
+    return best if len(best) >= len(cur) else cur
+
+def _crescent_poly(P, Q):
+    inside = lambda pts, poly: np.array([point_in_poly(x, y, poly) for x, y in pts])
+    a = _longest_run(~inside(P, [tuple(q) for q in Q]))
+    b = _longest_run(inside(Q, [tuple(p) for p in P]))
+    if len(a) < 2: return None
+    return np.vstack([P[a], Q[b][::-1]]) if b else P[a]
+
 class Sheet:
     def __init__(self, w, h, paper="#F4EFE6", ink="#1A1917", seed=1, hand=1.0):
         self.w, self.h, self.paper, self.ink = w, h, paper, ink
@@ -250,6 +280,36 @@ class Sheet:
         self.stats["flats"] += 1
         return [tuple(q) for q in p]
 
+    def crescent(self, pts, colour, shift=(-1.2, -1.2), smooth=True, n=10, opacity=1.0):
+        """A hard-edged shade or light crescent: the part of the shape a copy shifted by `shift` leaves uncovered.
+        Shade: shift TOWARD the light (the crescent lands on the far side). Light: shift AWAY from it, smaller.
+        Computed as a real outline (S outside S+shift, then S+shift inside S, reversed), so it stays vector and
+        prints at any size. Best on convex outlines (cups, fruit, bottles, balls); on a concave outline it takes
+        the largest crescent. Method credit: cloveric/claude-drawing-skill (MIT), sticker.py."""
+        kp = self._key(self.place(pts), True)
+        P = catmull_rom(kp, n=n, closed=True) if smooth else _densify(np.array(kp))
+        Q = P + np.array(shift)
+        poly = _crescent_poly(P, Q)
+        if poly is None: return None
+        d = "M" + " L".join(f"{x:.3f},{y:.3f}" for x, y in poly) + " Z"
+        self._add(colour, f'<path d="{d}" fill="{colour}" fill-opacity="{opacity}"/>')
+        self.stats["flats"] += 1
+        return poly
+
+    def filled(self, pts, colour, width=1.0, smooth=True, line=None, n=10, **stroke_kw):
+        """Fill + outline from ONE set of hand-placed points, so colour never spills past the line (clean-line looks).
+        stroke_kw go to stroke (pressure, taper...); smooth=False keeps corners."""
+        kp = self._key(self.place(pts), True)
+        hand, M = self.hand, self._M
+        self.hand, self._M = 0, np.eye(3)               # keys are already placed and hand-moved
+        try:
+            self.flat(kp, colour, smooth=smooth, n=n)
+            stroke_kw.setdefault("corners", not smooth)
+            self.stroke(kp, width=width, closed=True, colour=line, n=n * 2 if smooth else n, **stroke_kw)
+        finally:
+            self.hand, self._M = hand, M
+        return kp
+
     def shape(self, pts, smooth=True, n=10):
         """The polygon a set of key points describes (for hatch/stipple clipping), without drawing."""
         pts = self.place(pts)
@@ -318,7 +378,8 @@ class Sheet:
                  '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.10 0"/></filter>'
                  f'<rect width="{self.w}" height="{self.h}" filter="url(#grain)"/>')
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}mm" height="{self.h}mm" viewBox="0 0 {self.w} {self.h}">'
-                f'<rect width="{self.w}" height="{self.h}" fill="{self.paper}"/>{body}{g}</svg>')
+                + (f'<rect width="{self.w}" height="{self.h}" fill="{self.paper}"/>' if self.paper else "")   # paper=None: transparent (a piece to place in a series)
+                + f'{body}{g}</svg>')
 
     def save(self, base, px=2400, riso=False, misregister=0.5, overprint=False):
         """Write base.svg (vector) and base.png.
@@ -389,7 +450,14 @@ def _selftest():
     b = box(0, 0, 10, 4, 6, ang=90, k=1)
     ok(b["front"], [(0, 0), (10, 0), (10, 4), (0, 4)], "box front is the front rectangle")
     ok(b["top"][2], (10, -6), "box top recedes up at 90°")
-    print("ink.py selftest: 15 checks PASS")
+    c = Sheet(40, 40, hand=0)
+    cr = c.crescent(ellipse_pts(20, 20, 10, 10, n=24), "#000", shift=(-3, 0))
+    assert cr is not None and cr[:, 0].min() > 12 and cr[:, 0].max() <= 30.5, "shade crescent sits on the far (right) side"
+    f = Sheet(20, 20, seed=3, hand=1.0); n0 = len(f.order)
+    with f.group(dx=5): k = f.filled([(1, 1), (8, 1), (8, 8), (1, 8)], "#f00", smooth=False)
+    fill_d = f.order[n0][1]; assert f"{k[0][0]:.3f},{k[0][1]:.3f}" in fill_d and min(x for x, _ in k) > 5, "fill uses the same placed keys as the line"
+    assert f.hand == 1.0 and np.array_equal(f._M, np.eye(3)), "filled restores hand and placement"
+    print("ink.py selftest: 18 checks PASS")
 
 if __name__ == "__main__" and "--selftest" in sys.argv:
     _selftest()
