@@ -453,9 +453,11 @@ def synthetic_product(w=520, h=760, tint=(224, 132, 40), header=(176, 92, 22), n
     for i in range(0, w, 6):                                          # crimp ribs on the top seal
         d.line([i, 4, i, int(h * 0.05)], fill=rib + (255,), width=2)
     d.rectangle([int(w * 0.12), int(h * 0.38), int(w * 0.88), int(h * 0.78)], fill=(250, 247, 240, 255))
+    bundled = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "nazar-core", "engine", "fonts", "SpaceGrotesk-Medium.ttf")
+    face = bundled if os.path.exists(bundled) else "arial.ttf"
     try:
-        f1 = ImageFont.truetype("arial.ttf", int(h * 0.075)); f2 = ImageFont.truetype("arial.ttf", int(h * 0.03))
-    except Exception:
+        f1 = ImageFont.truetype(face, int(h * 0.075)); f2 = ImageFont.truetype(face, int(h * 0.03))
+    except OSError:
         f1 = f2 = ImageFont.load_default()
     d.text((w / 2, h * 0.52), name, fill=(30, 26, 23), font=f1, anchor="mm")
     d.text((w / 2, h * 0.64), "PRODUCT · 100 g", fill=(30, 26, 23), font=f2, anchor="mm")

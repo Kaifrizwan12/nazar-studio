@@ -1,6 +1,6 @@
 ---
 name: nazar-shoot
-description: Nazar Studio's product shoot kit. Use for product shots, pack-in-scene images, hyper-real scenarios (shelf, kitchen, rooftop, street), flat-lays, Gemini / Nano Banana product imagery and flavour-cycle loops when there is no real photo shoot. Plans the shot before any prompt with engine/shotplan.py (lens, depth of field, perspective, light hardness, shadow geometry, glare on the pack via the family of angles, floor reflection via Fresnel, colour-temperature clashes -> diagram, plate prompt, composite args); three routes - empty plate, proxy stand-in (engine/proxy.py keeps the model's real shadows and reflections and puts our exact pack pixels in) and textures. Hybrid rule - AI may make only empty background plates and textures, stamped "AI-generated background plate"; the product is always the real artwork render, seated into the plate by engine/composite.py (perspective, contact and cast shadow, light wrap, tone and black-level match, sheen, bend, edge occlusion, shelf-lip re-lay, grain, lens, optional chromatic aberration). Pair with nazar-packaging for the renders and nazar-prompts for the plate prompts.
+description: Nazar Studio's product shoot kit. Use for product shots, pack-in-scene images, hyper-real scenarios (shelf, kitchen, rooftop, street), flat-lays, Gemini / Nano Banana product imagery and flavour-cycle loops when there is no real photo shoot. Plans the shot before any prompt (lens, depth of field, perspective, light hardness, shadow geometry, glare on the pack, floor reflection, colour-temperature clashes) and returns the lighting diagram, plate prompt and composite settings. Three routes: empty plate, proxy stand-in that keeps the model's real shadows and reflections with our exact pack pixels, and textures. AI may make only empty background plates and textures, stamped as such; the product is always the real artwork render, seated in by script (contact and cast shadow, light wrap, tone match, reflection, grain, lens). Pair with nazar-packaging for renders and nazar-prompts for plate prompts.
 ---
 
 # Kaif shoot
@@ -51,6 +51,9 @@ The owner's verdict on a five-shot set was "only the hand and the hanging are ok
 ## Engine (3D render rigs)
 `engine/rigs.py` (plain Python; `apply_blender()` inside Blender): `lowkey` (low-key still-life rig as data: warm raking key, cool rim, hero-only fills scaled by albedo, optional specular strip), `focus` (focus distance for a world point) and `plane_check` (are all hero details inside the depth of field?). `--selftest`.
 
+## Our product inside a photo or a generated place
+Read `references/photo_match.md` before putting a render into any photograph.
+
 ## Files
 - `references/shot_plan.md`: plan before the prompt: the twelve steps, the spec, reading the planner's output
 - `references/gemini_routes.md`: empty plate, proxy stand-in and texture routes; the eleven-slot master prompt; reference roles; iterating like a photographer
@@ -64,3 +67,6 @@ The owner's verdict on a five-shot set was "only the hand and the hanging are ok
 - `examples/flavour_cycle_demo_job.json`: demo job (owner's stand-in range; skipped if the packs are absent)
 - `references/research.md`: dated sources behind the rules
 - `LESSONS.md`: what failed on real work
+
+## Blender
+Modelling, materials, light, camera and render craft for any Blender work: `../nazar-blender/SKILL.md`.

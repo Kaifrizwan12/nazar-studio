@@ -149,6 +149,8 @@ def verdict(rows):
     off = abs(ar - 1)
     if iou >= 0.90 and off <= 0.05 and gap >= 0.03:
         return f"strong candidate: {name}. Confirm with the maker and check the licence"
+    if iou >= 0.90 and off <= 0.05:
+        return f"near match, not a match: {name} and {rows[1][3]} fit about equally (overlap {iou:.2f}), so neither can be named. Ask the maker which it is"
     if iou >= 0.80:
         return (f"near match, not a match: {name} has the right kind of letter shapes (overlap {iou:.2f}) but the width is off by "
                 f"{off:.0%}, so the real font is a cousin, a different cut, or the type was tracked or stretched. Do not name it as the brand's font: ask the maker for the file name")

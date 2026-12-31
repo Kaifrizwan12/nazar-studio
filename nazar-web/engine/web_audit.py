@@ -71,8 +71,10 @@ class P(HTMLParser):
         if tag == "style": self.in_style = True
         if tag == "meta" and a.get("name") == "viewport": self.viewport = True
         if tag in ("h1", "h2", "h3", "h4", "h5", "h6"): self.h.append(int(tag[1]))
-        if tag == "img": self.imgs.append(a)
-        if tag == "a": self.in_a = {"text": "", "href": a.get("href")}
+        if tag == "img":
+            self.imgs.append(a)
+            if self.in_a is not None: self.in_a["text"] += a.get("alt") or ""      # a linked picture is named by its alt
+        if tag == "a": self.in_a = {"text": a.get("aria-label") or "", "href": a.get("href")}
     def handle_endtag(self, tag):
         if tag == "title": self.in_title = False
         if tag == "style": self.in_style = False
@@ -121,7 +123,7 @@ def audit(path):
         if not t: add("fail", "a link has no text")
         elif t in ("click here", "here", "read more"): add("warn", f'link text "{t}" says nothing out of context')
     vars_ = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{3,6})", p.css))
-    fg = vars_.get("fg") or (re.search(r"body\s*\{[^}]*?[^-]color:\s*(#[0-9a-fA-F]{3,6})", p.css) or [None, None])[1]
+    fg = vars_.get("fg") or (re.search(r"body\s*\{[^}]*?(?<![-\w])color:\s*(#[0-9a-fA-F]{3,6})", p.css) or [None, None])[1]
     bg = vars_.get("bg") or (re.search(r"body\s*\{[^}]*?background(?:-color)?:\s*(#[0-9a-fA-F]{3,6})", p.css) or [None, None])[1]
     if fg and bg:
         r = contrast(fg, bg)
@@ -132,6 +134,8 @@ def audit(path):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__); sys.exit(0 if len(sys.argv) > 1 else 2)
     r = audit(sys.argv[1])
     if "--json" in sys.argv:
         print(json.dumps(r, indent=1))

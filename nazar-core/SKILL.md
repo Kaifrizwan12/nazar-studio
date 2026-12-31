@@ -41,13 +41,14 @@ python nazar-core/engine/studio.py check <your slides folder> <copy.json> <out f
 3. **Research before concept, always through `nazar-research`.** Every kit's research (its research step, competitor maps, moodboards, references to study) runs `nazar-research` with the kit's profile into the project's one `research/` folder; on a new brief, spawn its `nazar-researcher` subagent in the background while the intake runs. The minimum passes are `references/research_path.md`. Tag findings [ARCH] / [SRC] / [KNOWN] / [TREND] / [IDEA]. No reference, no decision.
 4. **Ideas before looks.** Generate concepts with `references/ideation.md` (at least 3 methods), then cluster them into territories and 3 routes.
 5. **Judge like the masters.** `references/masters.md`: meaning, distinctiveness, the blur and shelf tests, remove before adding.
-6. **No AI slop, and no AI look.** No stock imagery; AI-generated imagery only with the client's written approval (disclosed, licences checked), and for complex scenes Claude may hand over a ready image prompt as an alternative to code drawing. Build from the brand's own parts, real places, real type and real data. Mockups are spec sheets unless a licensed mockup or real photo is used. Run the 30-second test in `references/ai_tells.md` on everything: no unexplained gradients or glows, no default fonts, no centred-everything skeletons, no "elevate".
+6. **No AI slop, and no AI look.** No stock imagery; AI-generated imagery only with the client's written approval (disclosed, licences checked), and for complex scenes Claude may hand over a ready image prompt as an alternative to code drawing. Build from the brand's own parts, real places, real type and real data. Mockups are spec sheets unless a licensed mockup or real photo is used. Run the 30-second test in `references/ai_tells.md` on everything: no unexplained gradients or glows, no default fonts, no centred-everything skeletons, no "elevate". **That yes is per project and per purpose,** written in `SPEC.md`: what it is for (plates, textures, moodboards, a scene around the product), which pieces, who said yes. Inside that purpose every kit allows it; outside it, none does. Logos, type, legal copy, dielines and the product itself are never generated. A kit line that says "no AI images" means: unless this project allows that purpose.
 7. **The client's logo is sacred.** Use exact artwork, and never redraw it unless the job *is* the logo (`nazar-logo`).
 8. **Lock before you build.** The name, tagline and core idea are locked in writing before production. Changes after that cost a rebuild, so say so.
 9. **QA before showing.** `references/qa_design.md` (methods, checks, P1/P2/P3 triage), plus the kit's own QA list. Report what you fixed.
 10. **Systems in code.** Grids, tokens and heading positions are set once (in `engine/brand.json`), so fixes are global.
 11. **Credit and license.** Fonts, images, archives and maps are all recorded. Nothing non-commercial ships to a client.
 12. **Improve the kit from the work.** Every job is a test of the kit. Follow `references/improve.md`: when a rule, engine or checklist failed on real work, log it in `LESSONS.md` beside the kit, fix the kit itself only with the user's okay, and never put client names or private data in either.
+13. **Pass the work gates.** Before the person sees a piece: `references/work_gates.md`.
 
 ## Folder map
 | Path | What |
@@ -84,6 +85,7 @@ python nazar-core/engine/studio.py check <your slides folder> <copy.json> <out f
 | Job | Kit |
 |---|---|
 | Research for any job: the brand, its world, a reference dataset per kit (runs first, feeds every kit) | `nazar-research` |
+| The project's professional words: research any field once, then plain messages find the exact term | `nazar-lexicon` |
 | Positioning, naming, tagline, architecture, messaging | `nazar-strategy` |
 | A new mark, wordmark or refresh | `nazar-logo` |
 | The identity system and brand book | `nazar-brand-book` |
@@ -100,8 +102,13 @@ python nazar-core/engine/studio.py check <your slides folder> <copy.json> <out f
 | Building a palette (archive-sourced, print-safe, contrast-checked) | `nazar-colour` |
 | AI image/video prompts, only with written client approval | `nazar-prompts` |
 | Product shots and hyper-real scenes: plan before prompt (lens, light, glare, reflections), empty plate or proxy stand-in, composite | `nazar-shoot` |
+| Anything in Blender: modelling, materials, light, camera, layers, speed, film, checks | `nazar-blender` |
 | Learning from the best: measure references, read their light, recipe cards, a target look, compare our output | `nazar-study` |
 | Behance / client case studies: teardown, flatplan, panels, project text | `nazar-story` |
 | Someone's own pattern (words, story, visual) from their pre-AI archive, to make any AI write/script/design like them | `nazar-voiceprint` |
 | Proposals, pricing, presenting, feedback, contracts, handover | `nazar-pitch` |
 A full identity job usually chains: pitch → research → strategy → logo → brand book → (packaging + dieline / social / OOH / motion / web / art direction) → pitch (handover).
+
+Open `references/from_open_skills.md` with `references/ai_tells.md` when designing, writing copy or reviewing for the AI look.
+
+Run `engine/layout_check.py page.svg` (add `--margin N` for a safe margin) on every SVG page with text before showing it: it finds overlapping or crowded lines and text off the page; "cannot check" is not a pass, so look at that page at 100 %.

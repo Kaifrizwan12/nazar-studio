@@ -101,7 +101,7 @@ QA isn't a final skim. It's a set of **methods** (ways of looking) plus **checks
 - [ ] Each core asset is distinctive (it points to this brand only), not just different [Sharp & Romaniuk].
 
 ## L. Graphics, imagery and texture
-- [ ] No AI images, no stock, no cartoon mockups.
+- [ ] No AI images, no stock, no cartoon mockups. (AI only inside a purpose the project allows, core rule 6.)
 - [ ] Icons share one grid, stroke, corner and angle, and they're optically balanced as a set.
 - [ ] Textures are subtle (grain felt, not seen), at native resolution, with no visible tile seams and one halftone angle.
 - [ ] Maps are real, styled by road class, with a true-scale bar. Private coordinates are rounded. The credit appears once.
@@ -158,7 +158,7 @@ Rate each issue, fix all **P1** and **P2** before showing, and list any P3s you 
 **Independent review gate.** Before showing anything to the owner, run the independent reviewer (method above) on the fresh build. Fix every P1 and P2 it raises (or log an owner override), then re-run it on the new build until it reports none. Keep owner-chosen elements: tell the reviewer what the owner fixed so it judges the rest. Report its score next to your own QA. Criteria to give it, adjusted to the job: distinctiveness · craft (spacing, balance, weights, collisions) · small size / real size · fit to the idea · family consistency · AI or template look (the 30-second test) · lookalike risk · production readiness.
 
 When showing work, report it like this: "QA done on pages 12–20: fixed 3 P1s (…) and 6 P2s (…); P3s left: …; independent reviewer 7/10, no P1/P2 open".
-**When Kaif flags one issue, search every page for the same class of issue before replying.**
+**When Kaif flags one issue, search every page for the same class of issue before replying.** Then write it down with `../engine/mistakes.py add`, so its check runs over the whole project now and before the next batch (`improve.md`, first section).
 
 **A QA entry is a checklist, never a verdict.** A log entry like "reads at macro" once hid a text-on-rule collision, a fake gradient foil and pill-shaped marks, two of them repeats of an earlier rejection. Each QA entry lists every section (A–R, the 30-second test and the job's family rules) as pass/fail. Any repeat of an archived rejection cause is an automatic P1. Borders that follow a die line are offset (a stroke inset), never made by non-uniform scaling.
 

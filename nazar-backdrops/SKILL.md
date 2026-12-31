@@ -41,3 +41,5 @@ Festive, launch and campaign artwork is out of scope; those are one-offs (`nazar
 - `references/qa.md`: kit-specific checks
 - `templates/backdrops.json`: the pack config
 - `engine/backdrops.py`: the renderer (uses `../nazar-core/engine/lib.py` and its `brand.json`)
+
+Open `references/from_open_skills.md` when setting safe zones, placing text over photos, or stress-testing templates before handoff.

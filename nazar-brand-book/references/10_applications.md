@@ -7,7 +7,7 @@ Applications are **production spec sheets, not mockups**. Each sheet shows:
 - A title block: format name, size, material or substrate, finish, colours (spot/CMYK), file name, page id
 - Callouts with dotted leaders for the rules (logo position, safe area, bleed)
 - Optionally, a small "twin" panel showing the same format's digital or social counterpart
-No perspective mockups, no cartoon objects, no stock scenes, no AI renders. If he wants a realistic mockup for Behance, that's a separate deliverable made from a licensed mockup or a real photo.
+No perspective mockups, no cartoon objects, no stock scenes, no AI renders. If he wants a realistic mockup for Behance, that's a separate deliverable made from a licensed mockup or a real photo. An AI scene is possible only where the project allows that purpose (`../../nazar-core/SKILL.md` rule 6).
 
 If the client's brand appears on the agency's own formats, tag every sheet as "client format" or "own format", and use the brand mark as the stand-in for client artwork.
 

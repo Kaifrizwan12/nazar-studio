@@ -5,7 +5,7 @@
 - [ ] Light, grade, crop and composition follow the style rules; the set looks consistent side by side
 - [ ] Space for type where the layout needs it; crops checked at every ratio
 - [ ] Skin tones and product colours true; retouching honest
-- [ ] No stock, no AI images
+- [ ] No stock, no AI images outside a purpose the project allows
 - [ ] Releases and licences recorded in `RIGHTS.md`
 
 ## Illustration

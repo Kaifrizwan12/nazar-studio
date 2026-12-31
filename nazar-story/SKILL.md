@@ -108,3 +108,5 @@ b += d.img(c.save(os.path.join(d.cache, "sizes.png")), 960, 260, 880, 700); d.pa
 - `engine/composers.py`: product-group composers (one RGBA each), shared Light, contact shadows, true scale, device registry; `engine/test_composers.py` (`python` or `pytest`)
 - `examples/composers_sheet.jpg`: every composer on synthetic stand-in products; `examples/composers_demo_bagh.jpg`: the same on the BAGH demo pack renders (demo only)
 - `LESSONS.md`: what real jobs taught; add to it after every story
+
+Before the flatplan and the project text, open `references/from_open_skills.md` (decisions, credit and claim wording).

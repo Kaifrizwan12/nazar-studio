@@ -34,3 +34,5 @@ Read `../nazar-core/SKILL.md` first. A brand site is the identity *in use*: it s
 
 ## Engine
 `python engine/web_audit.py page.html` audits one static page: `<html lang>`, title, viewport, exactly one h1, no skipped heading levels, alt on every image, width/height (layout shift), images more than 2x their displayed width, link text, and WCAG contrast of the declared text colour. It reports page weight rather than grading it (no universal budget exists). It has no network or rendering, so real-device speed and design quality still need Lighthouse and a human.
+
+Open `references/from_open_skills.md` when building the hero, type, forms or focus styles, and before web QA.
