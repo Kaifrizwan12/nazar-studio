@@ -445,7 +445,7 @@ Each comes with the test that proved it (`nazar-blender/engine/blender/proofs.py
 <tr>
 <td width="50%" valign="top">
 <h4><a href="nazar-ooh/SKILL.md">Out of home</a></h4>
-
+<a href="assets/ooh-night-market.jpg"><img src="assets/ooh-night-market.jpg" alt="A demo poster for a made-up night market, drawn entirely by code."></a><br><sub>A demo poster for a made-up night market, drawn entirely by code.</sub><br>
 <p>Billboards, walls and street posters: letter height and legibility at a distance.</p>
 <p><b>Ask:</b> <i>"Will this read from across the road?"</i><br>
 <b>Tested:</b> 1 engine, 1 test file.</p>
