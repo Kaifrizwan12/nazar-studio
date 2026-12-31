@@ -32,3 +32,5 @@ Read `../nazar-core/SKILL.md` first. Strategy comes before visuals: a beautiful 
 - `references/messaging.md`: taglines, messaging house, voice seeds
 - `references/architecture.md`: the four models and the decision tests
 - `references/deliverable.md`: the strategy deck structure, plus strategy QA
+
+Before positioning, discovery or name screening, open `references/from_open_skills.md`.

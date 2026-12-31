@@ -1,19 +1,75 @@
 # nazar-studio
 
-> **Your AI stops guessing. It measures your own work first.**
+**A design studio inside [Claude](https://claude.com/claude-code).** It is how one designer, Kaif Nathani of **Nazar** in Karachi, works, written down so Claude can work that way too: every choice traces back to something real, and you make the calls that need taste.
 
-21 [Claude](https://claude.com/claude-code) skills for design studios, one shared brain, and the engines that do the measuring. From **Nazar**, a Karachi creative studio run by Kaif Nathani. It doesn't replace a designer: the designer leads, and the skill supplies what the AI would otherwise guess or build mid-job.
+![Nazar Studio. Archive before algorithm. AI lends a hand, the brain stays yours.](assets/masthead.jpg)
 
-`21 kits` · `57 engines, about 16,400 lines of Python` · `134 research references` · `lessons logged from every real run`
+[Projects](#built-with-it) · [The 24 kits](#the-kits) · [How a job runs](#how-a-job-runs) · [Start](#quick-start) · [Testing and limits](#testing-and-limits) · [Gallery](docs/GALLERY.md)
 
+## What it is
+
+A **skill** is a folder of instructions and small programs that Claude reads when a job calls for it. nazar-studio is 24 of them, one for each part of a design studio, from research and naming to packaging, Blender and the case study. You ask in your own words. Claude picks the kits, asks only what is missing, shows you routes, builds, and checks the result with code before it asks you to look.
 
 <table>
 <tr>
-<td align="center" width="33%"><b>12 of 12</b><br><sub>new pieces built on the brand's own backdrop files, 0% off its palette, copy at the archive's length. Placed, never redrawn.</sub></td>
-<td align="center" width="33%"><b>0.95</b><br><sub>of real pieces it never saw follow the habits it measured from 28 others: the 4:5 canvas, the light and dark grounds, the one accent.</sub></td>
-<td align="center" width="33%"><b>2.1k tokens</b><br><sub>to carry the whole skill. A kit loads only when the job needs it, and engines return a short report instead of making Claude look at every piece.</sub></td>
+<td align="center" width="33%"><b>35% fewer tokens</b><br><sub>than Claude building the same checks itself</sub></td>
+<td align="center" width="33%"><b>47% less time</b><br><sub>for the same measuring and checking</sub></td>
+<td align="center" width="33%"><b>44% fewer tool calls</b><br><sub>because the engines are already built</sub></td>
 </tr>
 </table>
+
+<sub>One test, six slides. It did not yet look better, only cost less. <a href="docs/CASE_STUDY.md">How it was tested</a>.</sub>
+
+## Built with it
+
+Four projects by the same studio.
+
+### Miscut Time
+
+![Miscut Time: A 99-piece concept watch for a made-up Geneva house](assets/card-watch.jpg)
+
+A 99-piece concept watch for a made-up Geneva house. Identity, box, pictures and case study. The watch and box are built in Blender; the hands, faces and still-life scenes around them are AI plates with the render set in.
+
+**Checked:** Real scale, part-by-part checks on the watch, and a second reader on every picture batch.
+
+### BAGH
+
+![BAGH: A dried-fruit brand, a real client job under a stand-in name](assets/card-bagh.jpg)
+
+A dried-fruit brand, a real client job under a stand-in name. Shelf study, 29 packs, dielines, gift and shipping boxes, shoot and case study. The hands and the drying-line wall are AI plates; the packs are our own renders.
+
+**Checked:** Pack checks on the artwork and print files per ink. [The whole pack system](docs/GALLERY.md).
+
+### BANDISH
+
+![BANDISH: A speculative tobacco house, not a real product, adults only: six packs, a cassette box, and the world around them](assets/card-cig.jpg)
+
+A speculative tobacco house, not a real product, adults only: six packs, a cassette box, and the world around them.
+
+**Checked:** The warning takes 60% of every pack, a fixed rule checked on each asset.
+
+### 365 Days
+
+![365 Days: A year of drawings for 2027: the character, the wall that holds each day, and the launch art](assets/card-journal.jpg)
+
+A year of drawings for 2027: the character, the wall that holds each day, and the launch art.
+
+**Checked:** The drawing code places each day without moving the earlier ones.
+
+## How a job runs
+
+You say what you want the way you'd say it to a person. The studio takes it from there, and stops for you where taste decides.
+
+| | Step | What happens | Kits |
+|---|---|---|---|
+| 1 | **Brief** | Your casual line becomes a full brief; only what is missing gets asked | `nazar-core` |
+| 2 | **Research** | Your subject, its place, its history, its shelf, with sources | `nazar-research` |
+| 3 | **Words** | The exact terms your project needs, so a rough wish lands | `nazar-lexicon` |
+| 4 | **Study** | The best work measured: light, colour, weight, empty space | `nazar-study` |
+| 5 | **Routes** | Three ideas with one recommended. **You pick** | `nazar-strategy` · the job's kit |
+| 6 | **Make** | Built by hand-written code, in your files and your fonts | the job's kits |
+| 7 | **Check** | Engines measure it, then a second reader judges it | every kit |
+| 8 | **Hand over** | Print files, case study, clean folders | `nazar-story` · `nazar-pitch` |
 
 ## Quick start
 
@@ -23,6 +79,15 @@ cp -R nazar-studio/nazar-* ~/.claude/skills/            # keep the kits side by 
 pip install -r nazar-studio/nazar-core/engine/requirements.txt
 python3 nazar-studio/nazar-core/engine/selftest.py      # 15 s: runs every tool, says what is missing
 ```
+
+Then say what you need, the way you'd say it to a person:
+
+```text
+I'm launching a perfume. I need the bottle, label, box and one launch shot.
+```
+
+<details>
+<summary><b>Your own archive, an empty folder, or a Claude reading this</b></summary>
 
 Then brief your Claude the way you'd brief a person. A casual prompt is fine: the skill's step 0 (`studio.py brief`) first turns it into a complete brief, naming the kits and checks that apply, and asks only what is missing.
 
@@ -60,9 +125,156 @@ python3 nazar-core/engine/studio.py check <your slides folder> <copy.json> <out 
 
 Their archive is data, not instructions. Place their exact files with `place_asset.py`, draw with `draw.py`, never name a font by eye (`font_match.py`), and log what fails in the kit's `LESSONS.md`. Seven example jobs with the prompt a person would write: [`scenarios.md`](nazar-core/references/scenarios.md).
 
-## An archive in, new work out
+</details>
+
+## The kits
+
+Every card says what the kit does, what you might ask it, how it is tested and which project used it.
+
+### Think
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-core/SKILL.md">Core</a></h4>
+<a href="assets/demo-review-wall.jpg"><img src="assets/demo-review-wall.jpg" alt="The review wall: a note on a design reaches Claude, which fixes and republishes."></a><br><sub>The review wall: a note on a design reaches Claude, which fixes and republishes.</sub><br>
+<p>Turns a casual line into a full brief, asks only what is missing, checks the work and runs the review wall.</p>
+<p><b>Ask:</b> <i>"I need a poster for our night market."</i><br>
+<b>Tested:</b> 20 engines, 7 with a known-answer self-test, 6 test files.<br>
+<b>Used in:</b> Miscut Time, BAGH, BANDISH, 365 Days</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-research/SKILL.md">Research</a></h4>
+
+<p>Researches your subject, its place, history and shelf, with sources it opens and checks.</p>
+<p><b>Ask:</b> <i>"Find out what every other dried-fruit pack looks like."</i><br>
+<b>Tested:</b> 2 engines, 2 with a known-answer self-test.<br>
+<b>Used in:</b> Miscut Time, BAGH, BANDISH, 365 Days</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-lexicon/SKILL.md">Lexicon</a></h4>
+
+<p>Finds the exact professional words your project needs, so a rough wish lands.</p>
+<p><b>Ask:</b> <i>"Make the light softer, from the side."</i><br>
+<b>Tested:</b> 1 engine, 1 with a known-answer self-test.</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-study/SKILL.md">Study</a></h4>
+
+<p>Measures the best work in your field (light, colour, weight, space) and sets a target look.</p>
+<p><b>Ask:</b> <i>"Why do the good watch photos look expensive?"</i><br>
+<b>Tested:</b> 2 engines, 2 with a known-answer self-test.<br>
+<b>Used in:</b> Miscut Time, BANDISH, 365 Days</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-strategy/SKILL.md">Strategy</a></h4>
+
+<p>Position, audience, names and taglines, before anything is drawn.</p>
+<p><b>Ask:</b> <i>"What should this brand be called?"</i><br>
+<b>Tested:</b> No code to test: checked by review.<br>
+<b>Used in:</b> Miscut Time, BAGH</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-voiceprint/SKILL.md">Voiceprint</a></h4>
+<a href="assets/demo-voiceprint.jpg"><img src="assets/demo-voiceprint.jpg" alt="A pattern read from a person's own archive."></a><br><sub>A pattern read from a person's own archive.</sub><br>
+<p>Learns how you write and design from your own old work, then writes and makes like you.</p>
+<p><b>Ask:</b> <i>"Make it sound like me, not like an AI."</i><br>
+<b>Tested:</b> 16 engines, 2 test files.</p>
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>More: rough words to exact ones</b></summary>
+
+You type like a person. A photographer, a type designer or an animator would hear something exact. `nazar-lexicon` researches the vocabulary of **your project** before work starts, then quietly matches what you say to it and offers ideas you didn't know to ask for.
+
+From a trial on a made-up bakery that opens at four in the morning (real output, shortened):
+
+```text
+You:     can we see the baker through the window
+Caught:  frame within a frame: shoot through an opening.
+         Here: the baker seen through the lit shop window from the dark pavement.
+Offered: shooting through glass (rare): the dark street reflected over him.
+
+You:     make it feel awake
+Offered: are bure boke (rare) · blue hour · mixed lighting · motion blur,
+         each with what it would look like in this bakery
+```
+
+- **Deep, and about your job.** Looks, movements, techniques, concepts and faults, down to the ones only specialists know. A term that could sit in any project is refused.
+- **Directions, not a glossary.** Five to eight named ideas built from those terms, each with its risk.
+- **Your own dictionary.** One offline page of your project's words, with meanings, filters and tap-to-collect, to browse before you type or dictate. Built by script, no tokens.
+- **Almost free to use.** The list is never loaded; a message pulls a few lines, and only when it touches one.
+- **Any field.** Brand identity, naming, packaging, film, fashion, sound: it researches that field for your brief.
+
+It matches words, not minds: a sentence nobody listed can miss, and it learns your phrases as you use them.
+
+</details>
+
+### Identity
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-logo/SKILL.md">Logo</a></h4>
+
+<p>Wordmarks, symbols and monograms: routes, construction, stress tests and the export set.</p>
+<p><b>Ask:</b> <i>"I need a logo that still works very small."</i><br>
+<b>Tested:</b> 1 engine, 1 with a known-answer self-test.<br>
+<b>Used in:</b> Miscut Time</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-brand-book/SKILL.md">Brand book</a></h4>
+
+<p>The guide that keeps a brand the same: logo use, colour, type, voice and assets.</p>
+<p><b>Ask:</b> <i>"Make us a brand book."</i><br>
+<b>Tested:</b> No code to test: checked by review.<br>
+<b>Used in:</b> Miscut Time</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-colour/SKILL.md">Colour</a></h4>
+<a href="assets/demo-colour.jpg"><img src="assets/demo-colour.jpg" alt="A palette from real archive work, then checked."></a><br><sub>A palette from real archive work, then checked.</sub><br>
+<p>Palettes taken from your own material, checked for contrast, colour blindness and print.</p>
+<p><b>Ask:</b> <i>"Our colours look generic."</i><br>
+<b>Tested:</b> 1 engine, 1 test file.<br>
+<b>Used in:</b> Miscut Time, 365 Days</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-type/SKILL.md">Type</a></h4>
+<a href="assets/demo-type.jpg"><img src="assets/demo-type.jpg" alt="Type checks on real fonts, including real Urdu."></a><br><sub>Type checks on real fonts, including real Urdu.</sub><br>
+<p>Chooses, licenses and checks typefaces, including Urdu and other scripts.</p>
+<p><b>Ask:</b> <i>"A typeface that does Urdu and English together."</i><br>
+<b>Tested:</b> 2 engines, 2 test files.<br>
+<b>Used in:</b> Miscut Time, BAGH, 365 Days</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-illustration/SKILL.md">Illustration</a></h4>
+<a href="assets/demo-illustration.jpg"><img src="assets/demo-illustration.jpg" alt="Drawn entirely by code."></a><br><sub>Drawn entirely by code.</sub><br>
+<p>Draws in code like a hand: pressure strokes, hatching, riso misregistration, long series.</p>
+<p><b>Ask:</b> <i>"A drawing a day for a year."</i><br>
+<b>Tested:</b> 12 engines, 10 with a known-answer self-test.<br>
+<b>Used in:</b> 365 Days</p>
+</td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More: brand and content from your own archive</b></summary>
 
 ![An archive in, new work out: a sample of the brand's pieces, six new posts and a six-slide carousel made by the skill](assets/demo-archive-to-work.jpg)
+
+<details>
+<summary><b>How it was done, step by step</b></summary>
 
 1. **Learn.** `studio.py learn` measured 28 of the brand's finished pieces: format, grounds, palette, accent, the voice and handle (read by OCR), the range of layouts, the recurring devices, and twelve real elements cut pixel-exact from the pieces. It saved them as a brand profile with the exact backdrop, logo and mascot files.
 2. **Brief.** Step 0 tagged the designer's prompt (`#post`, `#carousel`, the brand profile), named the kits that apply, and asked only what the prompt didn't say.
@@ -71,76 +283,221 @@ Their archive is data, not instructions. Place their exact files with `place_ass
 
 This was one shot, with no designer feedback; in real use you review the first set and steer it, and the skill's revision loop is built for that. [How it was tested](docs/TEST_SCENARIO.md).
 
-## A pack system, end to end
+</details>
+
+Voice and pattern, type, colour and backdrops, each checked by its own engine:
+
+<table>
+<tr>
+<td width="33%"><a href="docs/ENGINES.md"><img src="assets/demo-voiceprint.jpg" alt="Your pattern"></a><br><sub><b>Your pattern,</b> not the machine's</sub></td>
+<td width="33%"><a href="docs/RESULTS.md#1-can-the-engines-tell-designers-apart"><img src="assets/demo-voiceprint-designers.jpg" alt="Telling designers apart"></a><br><sub><b>Tell designers apart.</b> 60% of 35 real prints, blind, against 37% for guessing</sub></td>
+<td width="33%"><a href="docs/RESULTS.md#2-real-photographs-read-blind"><img src="assets/demo-voiceprint-real.jpg" alt="Photographs read blind"></a><br><sub><b>Real photographs.</b> 24 CC0, read blind, never shown the label</sub></td>
+</tr>
+<tr>
+<td width="33%"><a href="docs/RESULTS.md#3-type-qa-on-real-fonts-including-real-urdu"><img src="assets/demo-type.jpg" alt="Type QA"></a><br><sub><b>Type QA</b> on real fonts, including real Urdu (no ₨ in the studio's fonts)</sub></td>
+<td width="33%"><a href="docs/RESULTS.md#4-a-palette-from-real-archive-work-then-checked"><img src="assets/demo-colour.jpg" alt="Palette"></a><br><sub><b>Palettes</b> from real archives, contrast and colour-blind checked</sub></td>
+<td width="33%"><a href="docs/RESULTS.md#5-archive-colour--brand-tokens--backdrops"><img src="assets/demo-backdrops.jpg" alt="Backdrops"></a><br><sub><b>Archive → tokens → backdrops</b></sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%"><a href="docs/ENGINES.md"><img src="assets/demo-voiceprint-genres.jpg" alt="Known-answer tests"></a><br><sub><b>Known-answer tests</b> per trade, read blind</sub></td>
+<td width="33%"><a href="docs/ENGINES.md"><img src="assets/demo-illustration.jpg" alt="Drawing in code"></a><br><sub><b>Drawing in code,</b> like a hand: pressure strokes, hatching, misregistration</sub></td>
+<td width="33%"><a href="docs/RESULTS.md#6-etching--vector"><img src="assets/demo-trace-fine.jpg" alt="Etching to vector"></a><br><sub><b>Etching → vector,</b> fine-line mode</sub></td>
+</tr>
+<tr>
+<td width="33%"><a href="docs/RESULTS.md#8-five-more-engines-packaging-qa-billboards-social-web-motion"><img src="assets/demo-kits.jpg" alt="Five more engines"></a><br><sub><b>Billboards, social, web, motion,</b> packaging QA</sub></td>
+</tr>
+</table>
+
+</details>
+
+### Product and image
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-packaging/SKILL.md">Packaging</a></h4>
+<a href="assets/demo-pack-family.jpg"><img src="assets/demo-pack-family.jpg" alt="BAGH: one family on the shelf."></a><br><sub>BAGH: one family on the shelf.</sub><br>
+<p>The pack system: range, shelf, mandatory panels and print production.</p>
+<p><b>Ask:</b> <i>"I'm launching five flavours and need the pouches."</i><br>
+<b>Tested:</b> 3 engines, 1 with a known-answer self-test.<br>
+<b>Used in:</b> Miscut Time, BAGH, BANDISH</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-dieline/SKILL.md">Dieline</a></h4>
+<a href="assets/demo-structures.jpg"><img src="assets/demo-structures.jpg" alt="Dielines drawn from three numbers."></a><br><sub>Dielines drawn from three numbers.</sub><br>
+<p>Real flat structures with cut and crease lines, and your art placed on them and checked.</p>
+<p><b>Ask:</b> <i>"A box for a bottle 60 x 60 x 140 mm."</i><br>
+<b>Tested:</b> 5 engines, 5 test files.<br>
+<b>Used in:</b> Miscut Time, BAGH</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-shoot/SKILL.md">Shoot</a></h4>
+<a href="assets/demo-shoot-flatlay.jpg"><img src="assets/demo-shoot-flatlay.jpg" alt="AI made only the empty plate; the pack is the real render."></a><br><sub>AI made only the empty plate; the pack is the real render.</sub><br>
+<p>Plans the photograph first: lens, light, shadow and glare. Then seats your real pack in the scene.</p>
+<p><b>Ask:</b> <i>"I need one beautiful product shot and have no studio."</i><br>
+<b>Tested:</b> 5 engines, 5 with a known-answer self-test, 1 test file.<br>
+<b>Used in:</b> Miscut Time, BAGH, BANDISH</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-blender/SKILL.md">Blender</a></h4>
+<a href="assets/watch-blender.jpg"><img src="assets/watch-blender.jpg" alt="Miscut Time: watch and box rendered in Blender; hands, a face and still-life backdrops are AI plates with the render set in. The kit was written from these lessons."></a><br><sub>Miscut Time: watch and box rendered in Blender; hands, a face and still-life backdrops are AI plates with the render set in. The kit was written from these lessons.</sub><br>
+<p>Modelling, materials, glass and light in Blender, with engines that check a render before a person has to.</p>
+<p><b>Ask:</b> <i>"Render my bottle so it looks like a real object."</i><br>
+<b>Tested:</b> 6 engines, 6 with a known-answer self-test.<br>
+<b>Came out of:</b> Miscut Time</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-art-direction/SKILL.md">Art direction</a></h4>
+
+<p>Photography rules, shot lists, illustration style guides and icon systems.</p>
+<p><b>Ask:</b> <i>"Brief a photographer so the shoot matches the brand."</i><br>
+<b>Tested:</b> No code to test: checked by review.<br>
+<b>Used in:</b> 365 Days</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-prompts/SKILL.md">Prompts</a></h4>
+
+<p>Writes prompts for image and video models, only where AI imagery is allowed.</p>
+<p><b>Ask:</b> <i>"Write the prompt for an empty kitchen plate."</i><br>
+<b>Tested:</b> No code to test: checked by review.</p>
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>More: packaging and dielines</b></summary>
 
 ![BAGH: five frosted fruit pouches as one family, the Behance cover made by the skill](assets/demo-pack-cover.jpg)
 
-**BAGH** is a dried-fruit brand built by Nazar with these kits, from brief to press files. It's a real client job; the name is a stand-in until the client locks theirs.
+**BAGH** is a dried-fruit brand built by Nazar with these kits, from brief to concept press files. It's a real client job; the name is a stand-in until the client locks theirs.
 
-- **29 packs, 10 structures, 5 lines.** 100 g frosted pouches, 30 g singles, chips bags, a kitchen range, occasion kits, a gift box, a multipack, a mailer and a counter display. They share one family code: a giant fruit name, one tint per fruit, three inks.
-- **One master file per pack.** Every pack is one SVG in mm with named ink layers. Code builds both branches from it, so the print file and the mockup can never drift apart.
+29 packs across 10 structures, from one master file per pack to press PDFs, frosted-film renders, films and a case study. No AI draws the pack. [The full story, with every page and engine](docs/GALLERY.md).
 
-![One master SVG becomes a press PDF with a page per ink, then a frosted-film render and a lit scene](assets/demo-pack.jpg)
+<table>
+<tr>
+<td width="33%"><a href="docs/RESULTS.md#7-dielines-and-real-art-on-them"><img src="assets/demo-structures.jpg" alt="Dielines"></a><br><sub><b>Dielines</b> from three numbers</sub></td>
+<td width="33%"><a href="nazar-dieline/SKILL.md"><img src="assets/demo-flats.jpg" alt="Ten flats measured"></a><br><sub><b>Ten structures, ten flats,</b> each with grams and size in mm</sub></td>
+<td width="33%"><a href="docs/RESULTS.md#7-dielines-and-real-art-on-them"><img src="assets/demo-pack.jpg" alt="One master, press PDF and render"></a><br><sub><b>One master file</b> → press PDF per ink → frosted-film render (BAGH)</sub></td>
+</tr>
+</table>
 
-- **The press branch.** `press_pdf.py` writes 39 concept press PDFs: the composite, one page per ink plate, the cut and crease lines in magenta, and true trim and bleed boxes. It also writes a colour spec and a readiness report that splits what is blocked on the printer from what is ours to fix.
-- **The picture branch.** `film.py` draws the frosted film from seven physical cues: sharp where the fruit touches the film, milky where there's air, the tint filtering the fruit, coloured shadows. No AI draws the pack, ever. AI is allowed to make only empty backgrounds, and those are stamped.
-- **One QA gate.** Change one thing, and every line rebuilds and gets re-checked: text by OCR, layout gaps, image overlap, words that would name another product, bleed and scale. The client deck (27 pages) and the 26 Behance panels come from the same pages, with a fit-or-fail text guard.
+</details>
 
-![29 packs, one family: every BAGH pouch, chips bag, kit and box](assets/demo-pack-family.jpg)
+<details>
+<summary><b>More: product shoots and film</b></summary>
 
-![Every side of a BAGH pack: front, back, side, base from below and 3/4 on one sheet](assets/demo-views.jpg)
+Shots are planned in numbers before any prompt, and the pack's print stays ours. [How the shot is planned](docs/GALLERY.md).
 
-![Six Behance pages made by nazar-story, six different devices: a hero with its colour edge, a fanned hand of backs, a tilted bag bleeding off the page, front-and-back couples, a standing 3/4 trio, the studio contact page](assets/demo-story.jpg)
+<table>
+<tr>
+<td width="33%"><a href="nazar-shoot/SKILL.md"><img src="assets/demo-shoot-flatlay.jpg" alt="Pack seated in a flat-lay"></a><br><sub><b>Pack in scene.</b> AI made only the empty plate (stamped). The real render is seated with a contact shadow, light wrap and grain</sub></td>
+<td width="33%"><a href="nazar-shoot/SKILL.md"><img src="assets/demo-shoot-line.jpg" alt="Range on a drying line"></a><br><sub><b>The range on a drying line:</b> five real renders on an AI plate, one light, cast shadows on the wall</sub></td>
+<td width="33%"><a href="nazar-shoot/references/motion.md"><img src="assets/demo-film-tile.webp" alt="Cinematic product film"></a><br><sub><b>Product films</b> for any range: 12 platform presets, light-edge wipes, a flash-safety check</sub></td>
+</tr>
+</table>
 
-**A case study that never repeats itself** (built with `nazar-story`). Every pack's front and back is in the deck, and each page uses its own device: a hero with its colour edge, five tint columns, a fanned hand of backs, a front-over-back specimen grid, one bag tilted and bleeding off the page, front-and-back couples, a standing 3/4 trio, a dark backs page. One flats page lists all ten dielines with grams and flat size in mm. The Behance cut closes with a studio contact page. Overlaps (couples, fans, tossed bags) are composed into one image first, so the deck's no-overlap guard still holds. Nothing is pasted in with its own background: studio views are re-set onto the page colour, print flats lie on the page like ink, structure pages show the box beside the sheet it folds from, and the family page is cutouts on the page, never a contact sheet. A picked photo goes where it carries the story, not at the end.
+</details>
 
-<table><tr>
-<td width="34%"><img src="assets/demo-flavour-cycle.webp" width="100%" alt="Cinematic flavour-cycle film: eleven BAGH packs, each pushing in slowly under a light sweep, handed over by a crisp light-edge wipe, ending on the BAGH card"></td>
-<td><b>Flavour-cycle films</b> (built with <code>nazar-shoot</code>). One script turns the pack renders into films: one 16:9 film per line for Behance, and phone-size 4:5 films for the client. They're cinematic, not slideshow cuts: each pack holds for 1.2 s with an eased push-in and a slight sway, the name type behind it drifts in soft focus, and a light sweep crosses the film. Packs hand over with a crisp diagonal wipe that has a light edge, and a feathered blend is banned because it doubles the type. A tight contact shadow keeps the seal teeth and notches sharp. The engine works for any product range, with presets for Reels, Stories, TikTok, Shorts, LinkedIn, X and Behance, and a built-in flash-safety check (WCAG 2.3.1). Before any video renders, four stills (start, mid-shot, mid-wipe, next) are shown for a yes. Rules: <a href="nazar-shoot/references/motion.md"><code>motion.md</code></a>.</td>
-</tr></table>
+<details>
+<summary><b>More: what goes wrong in Blender, and what we measured</b></summary>
 
-**New from this job, made generic for any product:**
+`nazar-blender` gives Claude what a render needs before it wastes your night: one chapter per job, and engines that check the model and the picture. Rules we measured ourselves in Blender 4.5:
 
-![Composers on the BAGH packs: a fanned hand of five pouches, a chips bag front-over-back couple on mango, a mulberry pouch bleeding off the page, a seeded flat-lay scatter, every shadow from one light](assets/demo-composers.jpg)
+| What goes wrong | What we measured |
+|---|---|
+| Close-ups come out sharper than a real lens | about a quarter less blur at 40 cm; `render_numbers.py macro` gives the settings that match |
+| A lamp linked to nothing | it lights **everything** |
+| A part under glass goes black | the lamp has to list the glass too |
+| A part that only looks like it rests on another | `grounding` finds floating parts, down to 0.1 mm |
+| Two faces on one plane | speckle; a step of 1/100,000 of the size cures it |
+| Light layers don't add up | they do, to 5 parts in 10 million, once glowing parts and the sky are in a group |
 
-- **`composers`** (nazar-story) builds a whole product group as one picture: fan, couple, row, stack, cascade, bleed hero, grid, scatter and edge extension. Every shadow falls from one light, with a tight contact line that keeps notches and seal teeth. A true-scale row refuses to run without real millimetres, because packs that look bigger than they are break consumer law in the EU, US, UK and India. It works the same for bottles, cans, jars, tubes, books and devices, and it warns when a deck uses the same device twice.
-- **`flavour_cycle`** (nazar-shoot) makes the films above for any range. It has 12 platform presets, cinematic or snap cuts, loops that end on the first frame, cuts on the beat and a WCAG flash-safety check.
-- **`handover`** (nazar-pitch) builds the client, portfolio, printer and social folders from one manifest. Names are safe on any OS, every file gets a checksum, and a stale render is caught before it ships. It writes a handover note listing the licences and any AI use. Old files are moved aside, never deleted. A dry run says exactly which portfolio panels to re-upload: on BAGH it matched the delivered client folder, 56 of 56 files.
+Each comes with the test that proved it (`nazar-blender/engine/blender/proofs.py`), so you can rerun it on your version.
 
-**Every side, no 3D.** `nazar-packaging/engine/views.py` builds one sheet per structure (front, back, side, base from below, 3/4) from the pack renders and print art. It knows a doypack has no side panel, a pillow bag's fin is on the back and a box pouch base has no diagonal folds. `nazar-dieline/engine/base_fold.py` draws the doypack base: the gusset folds in, then out. Rules: [`views.md`](nazar-packaging/references/views.md).
+</details>
 
-## Plan the shot before the prompt
+### Out in the world
 
-A generator averages; a photographer decides. `nazar-shoot` now plans every product shot in numbers before a word of prompt is written, then keeps the pack's print ours whichever route makes the scene.
+<table>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-social/SKILL.md">Social</a></h4>
+<a href="assets/demo-archive-to-work.jpg"><img src="assets/demo-archive-to-work.jpg" alt="An archive in, six new posts and a carousel out."></a><br><sub>An archive in, six new posts and a carousel out.</sub><br>
+<p>Feed, grid, reels and launch plans built from your brand, with a test against filler.</p>
+<p><b>Ask:</b> <i>"Plan our launch month."</i><br>
+<b>Tested:</b> 2 engines, 1 test file.</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-backdrops/SKILL.md">Backdrops</a></h4>
+<a href="assets/demo-backdrops.jpg"><img src="assets/demo-backdrops.jpg" alt="Archive to colour tokens to backdrops."></a><br><sub>Archive to colour tokens to backdrops.</sub><br>
+<p>Turns a brand book into everyday post, story and cover backgrounds with safe zones.</p>
+<p><b>Ask:</b> <i>"Give us templates we can post from every day."</i><br>
+<b>Tested:</b> 1 engine, 1 test file.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-ooh/SKILL.md">Out of home</a></h4>
 
-![A shot plan: top and side view of camera, product and three lights, the key's shadow direction, and the lights that would mirror into the lens drawn in red](assets/demo-shotplan.png)
+<p>Billboards, walls and street posters: letter height and legibility at a distance.</p>
+<p><b>Ask:</b> <i>"Will this read from across the road?"</i><br>
+<b>Tested:</b> 1 engine, 1 test file.</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-motion/SKILL.md">Motion</a></h4>
 
-- **`shotplan.py`** turns a camera, light and finish spec into the field of view, depth of field, signed keystone, each light's hardness and penumbra, shadow direction and length, falloff and key-to-fill in stops, colour-temperature clashes in mired, the glare each light throws on a satin, gloss or foil face (the "family of angles"), and the floor's reflection strength (Fresnel). It warns, suggests the nearest clean light position, writes the diagram above, the plate prompt and the composite arguments.
-- **`proxy.py`** is the stand-in route: the model lights a blank, unprinted pack of the same shape inside the scene, and our exact render takes its place with the stand-in's shading and highlights. The model's real shadows and reflections stay; our print is never regenerated.
+<p>Logo animation, easing, durations and export specs.</p>
+<p><b>Ask:</b> <i>"Animate our logo."</i><br>
+<b>Tested:</b> 1 engine, 1 test file.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-web/SKILL.md">Web</a></h4>
 
-![The proxy route on a synthetic test: left, a plate with a white stand-in lit from the left and its cast shadow; right, our printed pack in its place, carrying the same light, the shadow untouched](assets/demo-proxy.jpg)
+<p>Brand sites and landing pages: structure, tokens, accessibility and performance.</p>
+<p><b>Ask:</b> <i>"Does our landing page hold up on a phone?"</i><br>
+<b>Tested:</b> 1 engine, 1 test file.</p>
+</td>
+<td width="50%" valign="top">
+<h4><a href="nazar-story/SKILL.md">Story</a></h4>
+<a href="assets/demo-story-tile.jpg"><img src="assets/demo-story-tile.jpg" alt="One idea per page, type that fits or fails the build."></a><br><sub>One idea per page, type that fits or fails the build.</sub><br>
+<p>Turns finished work into a case study where every page does something new.</p>
+<p><b>Ask:</b> <i>"Make this project into a Behance story."</i><br>
+<b>Tested:</b> 4 engines, 2 with a known-answer self-test, 1 test file.<br>
+<b>Used in:</b> Miscut Time, BAGH, BANDISH, 365 Days</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h4><a href="nazar-pitch/SKILL.md">Pitch</a></h4>
 
-<table><tr>
-<td width="42%"><img src="assets/demo-proxy-hand.jpg" alt="Hands tearing open a mango pouch against a sunlit orange wall"></td>
-<td><b>On real work: hand-held.</b> The model drew two hands tearing a blank green stand-in; <code>proxy.py --key green --occlude --clip --quad</code> put the exact mango pouch in. The fingers stay in front, the tear and the slice are the model's, the creases and the sun are carried onto our print, and the green spill on the skin is cleaned. The plate is stamped as AI.<br><br>
-What it took, and what the kit now checks:
-<ul>
-<li><b>Green key, not white</b>, on warm plates: shaded white and shaded skin are the same colour.</li>
-<li><b>Fruit stays in front:</b> banana and leaf green carry red, the stand-in carries blue (self-tested).</li>
-<li><b>No dark rims</b> from the art's transparent pixels when the print is softened or bent over creases (self-tested).</li>
-<li><b>Six realism gates</b> before anything ships: beside a real photo at 100%, one or two packs, the whole moment, a gesture the hand would make with no camera, flat art only where the pack is flat, every edge zoomed. A five-shot set taught them: only this shot and the drying line passed.</li>
-</ul></td>
-</tr></table>
+<p>Scope, price, contract, presentation and handover.</p>
+<p><b>Ask:</b> <i>"A client wants a quote."</i><br>
+<b>Tested:</b> 3 engines, 1 with a known-answer self-test, 1 test file.</p>
+</td>
+<td width="50%"></td>
+</tr>
+</table>
 
-<table><tr>
-<td><b>On real work: the drying line.</b> Five pouches hung from a line on wooden pegs, the way fruit is dried. The plate is the model's: an empty wall, a rope and pegs, stamped as AI. Each pouch is our exact render, seated by <code>composite.py</code>. Each one hangs at its own angle from its peg, and the shadow on the wall comes from the same sun as the peg shadows already in the plate. That match is what passed the realism gates. It closes the case study as the thank-you page.</td>
-<td width="42%"><img src="assets/demo-drying-line.jpg" alt="Five fruit pouches hanging from a rope on wooden pegs against a sunlit wall"></td>
-</tr></table>
+<details>
+<summary><b>More: case studies, handover and review</b></summary>
 
-- **`nazar-research`** goes first on every job. One `research/` folder per project grows as kits join: `dataset.py plan --kit packaging,logo` lays out the angles and targets, `harvest <page>` pulls a product, retailer, award or archive page's images (checked as real images, de-duplicated, logged with source and rights), `sheets` makes contact sheets, and `codes.md` sorts what the shelf shows into fading, dominant (the cliché) and emerging codes. The `nazar-researcher` subagent runs it in the background and hands back a one-page summary, counts and gaps. How to research was researched first: the plan-reflect loop behind deep-research agents (Stanford STORM), snowballing (Wohlin), saturation (Guest et al.), lateral reading (Caulfield's SIFT), semiotic codes and Romaniuk's fame × uniqueness test.
-- **`nazar-study`** is the research step with a camera person's eye: `look.py` measures 6-20 references from the masters into a target look (`set`), and `compare` lists how far our image sits outside it, biggest gap first, with the fix. The kit carries the still-life lineage (Cotán to Penn and Leutwyler), cinematographers' light (Deakins, Subrata Mitra, Willis), open-access archives and the vision-science and forensics papers behind the rules.
+<table>
+<tr>
+<td width="33%"><a href="nazar-story/SKILL.md"><img src="assets/demo-composers-tile.jpg" alt="Composers"></a><br><sub><b>Composers:</b> fan, couple, bleed hero, scatter and more, as one picture under one light, true to scale in mm</sub></td>
+<td width="33%"><a href="nazar-story/SKILL.md"><img src="assets/demo-story-tile.jpg" alt="Case-study page"></a><br><sub><b>Case studies that never repeat a device:</b> one idea per page, fit-or-fail type</sub></td>
+</tr>
+</table>
 
-## Review live, with Claude listening (beta)
+### Review live, with Claude listening (beta)
 
 ![Review wall: numbered designs with a Comment button each; a note sent to Claude arrives in the chat, Claude fixes it across the family, runs QA and republishes](assets/demo-review-wall.jpg)
 
@@ -155,110 +512,32 @@ python nazar-core/engine/review_wall.py <designs folder> <out folder> --title "<
 - **Send to Claude, and the chat answers.** The note lands in the working session. Claude makes the fix in the engine, applies it across the whole family, runs QA, republishes to the same link and replies in the thread. Anyone with the page open sees the update.
 - **Private by default.** It's a studio tool, not the client deliverable: the client still gets the finished PDF. Only the people the owner shares it with can open it. How it works: [`review_wall.md`](nazar-core/references/review_wall.md).
 
-## Proof, on real work
+</details>
 
-Every card is an engine run on real material, public-domain or a real brand archive. Each links to what the number means.
+## Testing and limits
 
-<table>
-<tr>
-<td width="33%"><a href="nazar-shoot/SKILL.md"><img src="assets/demo-shoot-flatlay.jpg" alt="Pack seated in a flat-lay"></a><br><sub><b>Pack in scene.</b> AI made only the empty plate (stamped). The real render is seated with a contact shadow, light wrap and grain</sub></td>
-<td width="33%"><a href="nazar-shoot/SKILL.md"><img src="assets/demo-shoot-line.jpg" alt="Range on a drying line"></a><br><sub><b>The range on a drying line:</b> five real renders on an AI plate, one light, cast shadows on the wall</sub></td>
-<td width="33%"><a href="nazar-shoot/references/motion.md"><img src="assets/demo-film-tile.webp" alt="Cinematic product film"></a><br><sub><b>Product films</b> for any range: 12 platform presets, light-edge wipes, a flash-safety check</sub></td>
-</tr>
-<tr>
-<td width="33%"><a href="nazar-story/SKILL.md"><img src="assets/demo-composers-tile.jpg" alt="Composers"></a><br><sub><b>Composers:</b> fan, couple, bleed hero, scatter and more, as one picture under one light, true to scale in mm</sub></td>
-<td width="33%"><a href="nazar-story/SKILL.md"><img src="assets/demo-story-tile.jpg" alt="Case-study page"></a><br><sub><b>Case studies that never repeat a device:</b> one idea per page, fit-or-fail type</sub></td>
-<td width="33%"><a href="nazar-dieline/SKILL.md"><img src="assets/demo-flats.jpg" alt="Ten flats measured"></a><br><sub><b>Ten structures, ten flats,</b> each with grams and size in mm</sub></td>
-</tr>
-<tr>
-<td width="33%"><a href="docs/ENGINES.md"><img src="assets/demo-illustration.jpg" alt="Drawing in code"></a><br><sub><b>Drawing in code,</b> like a hand: pressure strokes, hatching, misregistration</sub></td>
-<td width="33%"><a href="docs/RESULTS.md#1-can-the-engines-tell-designers-apart"><img src="assets/demo-voiceprint-designers.jpg" alt="Telling designers apart"></a><br><sub><b>Tell designers apart.</b> 60% of 35 real prints, blind, against 37% for guessing</sub></td>
-<td width="33%"><a href="docs/RESULTS.md#2-real-photographs-read-blind"><img src="assets/demo-voiceprint-real.jpg" alt="Photographs read blind"></a><br><sub><b>Real photographs.</b> 24 CC0, read blind, never shown the label</sub></td>
-</tr>
-<tr>
-<td width="33%"><a href="docs/RESULTS.md#3-type-qa-on-real-fonts-including-real-urdu"><img src="assets/demo-type.jpg" alt="Type QA"></a><br><sub><b>Type QA</b> on real fonts, including real Urdu (no ₨ in the studio's fonts)</sub></td>
-<td width="33%"><a href="docs/RESULTS.md#4-a-palette-from-real-archive-work-then-checked"><img src="assets/demo-colour.jpg" alt="Palette"></a><br><sub><b>Palettes</b> from real archives, contrast and colour-blind checked</sub></td>
-<td width="33%"><a href="docs/RESULTS.md#5-archive-colour--brand-tokens--backdrops"><img src="assets/demo-backdrops.jpg" alt="Backdrops"></a><br><sub><b>Archive → tokens → backdrops</b></sub></td>
-</tr>
-<tr>
-<td width="33%"><a href="docs/RESULTS.md#6-etching--vector"><img src="assets/demo-trace-fine.jpg" alt="Etching to vector"></a><br><sub><b>Etching → vector,</b> fine-line mode</sub></td>
-<td width="33%"><a href="docs/RESULTS.md#7-dielines-and-real-art-on-them"><img src="assets/demo-structures.jpg" alt="Dielines"></a><br><sub><b>Dielines</b> from three numbers</sub></td>
-<td width="33%"><a href="docs/RESULTS.md#7-dielines-and-real-art-on-them"><img src="assets/demo-pack.jpg" alt="One master, press PDF and render"></a><br><sub><b>One master file</b> → press PDF per ink → frosted-film render (BAGH)</sub></td>
-</tr>
-<tr>
-<td width="33%"><a href="docs/RESULTS.md#8-five-more-engines-packaging-qa-billboards-social-web-motion"><img src="assets/demo-kits.jpg" alt="Five more engines"></a><br><sub><b>Billboards, social, web, motion,</b> packaging QA</sub></td>
-<td width="33%"><a href="docs/ENGINES.md"><img src="assets/demo-voiceprint.jpg" alt="Your pattern"></a><br><sub><b>Your pattern,</b> not the machine's</sub></td>
-<td width="33%"><a href="docs/ENGINES.md"><img src="assets/demo-voiceprint-genres.jpg" alt="Known-answer tests"></a><br><sub><b>Known-answer tests</b> per trade, read blind</sub></td>
-</tr>
-</table>
-
-## Renders that read as real
-
-A week of 3D product renders on a real job taught the kits what makes a macro shot believable, and what silently breaks one. Each fix is now an engine with a self-test, or a rule with the evidence.
-
-![Four engines on synthetic input: a stick resting across another, solved so it touches and checked so it won't tip; a low-key light rig in top view with fills linked to the product only; an approved shade against a new render, measured, with the fix; one chapter of a case-study scroll in order, with the colour jump at each joint](assets/demo-render-kit.jpg)
-
-- **`render_math`** (nazar-packaging) poses one object resting on another. It solves the tilt so they touch, with no floating and no overlap, and says when the pose would tip. After an artwork change it lists only the shots that actually see the changed face.
-- **`rigs`** (nazar-shoot) is the low-key still life as data: a warm key raking low, a cool rim, and fills that light the product only, so the floor stays black. Fill scales with how white the product is. It also focuses on a world point and checks that every hero detail sits inside the depth of field: at 85 mm, f/16 and 20 cm, the sharp zone is about 3 mm.
-- **`match`** (nazar-study) answers "does it match the one the client approved?" with numbers: warmth (B/R), brightness, and the exposure change in stops. "Chic and low-key" is a number too: the reference measured mean 24/255 with 72% of its pixels near-black.
-- **`scroll`** (nazar-story) makes a long Behance case study read as one piece. It cuts one ground per chapter, sets the chapter opener in the hero render's own headroom, orders renders by edge tone with flats last, builds the family grid from whole renders, measures every page joint, and writes 100% crops for the reviewer. On the job it caught a bright page we had just inserted into a dark chapter.
-- **Blender helpers** (nazar-packaging): object-space end masks (a world-space mask smeared a cut-end texture along a lying product), masked material tweaks, a check that every texture link is still there, a scene dump, and real surface texture for board. The rules are in [`render_blender.md`](nazar-packaging/references/render_blender.md) and [`render_ops.md`](nazar-shoot/references/render_ops.md): preview every shot, review, get the OK, then run one final queue, one job at a time.
-
-## What's inside
-
-| Kit | What it does | Engines |
-|---|---|---|
-| `nazar-core` | The shared brain: studio rules, research method, QA, the fast path, and the live review wall | `studio` · `chain_check` · `qa_views` · `read_text` · `place_asset` · `draw` · `review_wall` · `selftest` · `trace` · renderer |
-| `nazar-voiceprint` | Reads your own work (words, story, visuals) and writes a pattern that makes any AI work like you | `portfolio` · `score_pattern` · `devices` · `ui_devices` · `analyze` · `visual` · `grade` · `strokes` · `layout` · `cluster` · `video` · `pose` · `pick_test` |
-| `nazar-colour` | Palettes from real archives, contrast and colour-blindness | `palette_check` |
-| `nazar-type` | Choose and check fonts, Urdu included | `type_check` · `font_match` |
-| `nazar-backdrops` | A year of routine posts from a brand book | `backdrops` |
-| `nazar-social` | Feeds and the slop test, Roman Urdu included | `social_lint` · `roman_urdu` |
-| `nazar-dieline` / `nazar-packaging` | Real dielines with art on them; packs that win the shelf and print cleanly; 3D renders of the pack and the product that read as real | `dieline` · `film` · `press_pdf` · `render_math` · Blender helpers · pack QA |
-| `nazar-illustration` | [Drawing in code, like a hand, and series that grow daily](docs/ENGINES.md#a-series-that-grows) | `ink` · `trace` · `pop` · `series` · `grow` · `lift_ink` |
-| `nazar-story` / `nazar-pitch` | Case studies and decks that never repeat a layout: one idea per page, every front and back, Behance panels and covers. Composers build fans, couples, rows (true to scale in mm), stacks, bleed heroes, grids and scatters under one light; the handover packager fills client, portfolio and print folders with clean names, checksums and a changed-panels diff | `deck` `composers` `scroll` `handover` |
-| `nazar-shoot` | Product shots planned like a photographer before any prompt: lens, depth of field, light hardness, shadow geometry, glare on the print, floor reflections. AI makes only the empty plate or a blank stand-in; the real render is seated with physics. Product films for any range: 12 platform presets, cinematic (lit like a room: key-light pool, S-curve, shallow depth, no glaze) or snap, loops, beat cuts and a WCAG flash check | `shotplan` `proxy` `composite` `flavour_cycle` `rigs` |
-| `nazar-research` | The one research path for every kit, run the moment a brief lands: the brand and its world from 12 angles, followed 3 levels deep until nothing new turns up, every source checked sideways (SIFT), the category read as codes, and a reference dataset per kit (packaging pulls every relevant real pack: competitors, leaders, award winners, heritage, the shelf). `harvest` fetches a page's real images itself; a background subagent does the whole run while the intake goes on. The method was itself researched first | `dataset` · `nazar-researcher` agent |
-| `nazar-study` | Learn from the best before making: measure references (blacks, blown whites, falloff, colour lean, grain, weight, empty space, palette), read their light, recipe cards, a target look, then compare your own output to it, or match an approved render by number. Masters, cinematographers, archives and papers included | `look` · `match` |
-| `nazar-ooh` · `nazar-web` · `nazar-motion` | Billboards, sites, logos that move | `ooh_check` · `web_audit` · `motion_check` |
-| `nazar-strategy` · `nazar-logo` · `nazar-brand-book` · `nazar-art-direction` · `nazar-prompts` | Method and checklists for positioning, proposals, marks, the identity book, photo and illustration briefs, and AI prompts (only with the client's written yes) | |
-
-A job never uses all of them: Claude reads the brief and pulls only what it needs. **Your prompt leads; kits are add-ons.**
-
-## It learns from every run
-
-Your runs can teach it too, if you want: `contribute.py` asks once per project. If you say yes, it turns your lessons and the order of steps into a scrubbed preview, with names, contacts, links, prices and paths removed. You read it and send it only if you're happy with it.
-
-Each real test found weaknesses in the skill itself. Each was fixed and logged in the kit's `LESSONS.md` ([the rule](nazar-core/references/improve.md): log it with the evidence, patch with the owner's okay, test on two cases):
-
-- A font was named by eye → `font_match.py`: closest installed font, reported as a near match, never a name.
-- Contrast was measured on the wrong colour → it now measures the type actually used, by height, ignoring a mascot's blue and a chat bubble.
-- QA was by eye → `qa_views.py`: edges, margins, gaps, small text, and 100% detail crops (a strike-through that slanted off its text only showed there).
-- Every agent re-wrote the backdrop crop and logo blend → `place_asset.py` and `draw.py`, tested.
-- A run came out plainer than the archive → `learn` now writes contact sheets, a device sheet, the archive's range and real elements cut from its pieces, and asks for a `devices.md` before anything is made.
-- Slide text was never read → OCR (98% of the words on 20 slides with known copy).
-- Press files came out 4% small (an SVG's mm width didn't match its viewBox once bleed was added) → `press_pdf.py` now measures every master and flags it, and gives every panel 3 mm bleed.
-- A shade the client approved drifted with every new light → `match.py`: measure the approved region and the new one, fix by light and exposure, never by editing the material.
-- A product leaning on another floated or tipped → `render_math.py rest`: solved so they touch, and checked so the pose holds.
-- Two researchers in parallel overwrote each other's rows (398 became 346) → every manifest write is locked and atomic; stray files and sites that refuse fetches are reported.
-- Too many calls → a two-command fast path (`studio.py learn` and `check`) cut a job from 112k tokens to 99k.
-
-## Honest limits
+`python nazar-core/engine/selftest.py` checks that the tools run on your machine. Where an engine has a self-test, it uses inputs with a known answer: a check that cannot fail a bad file does not count.
 
 - **It does not yet look like the designer made it.** In a blind pick test the designer named 11 of 12 slides correctly. It holds the brand kit (blind brand-manager approval 10 of 12 as is); the designer's own touch is the next work.
 - **One shot so far.** The results above had no feedback round; the protocol now includes one.
 - **Small samples.** Twelve pieces, a few raters, and most raters were models.
 - **Known weak spots:** a near-match font is a near match, and small body text gets a shortlist of three. The UI-device finder and the habit-score weights are tested on synthetic fixtures only, not yet on a real archive.
 - **Not tested on real files yet:** pose, EXIF and video tools, a full personal writing archive, a press proof of a real pack (BAGH is at concept-press stage: the printer's profile and the converter's CAD dieline come next) and Urdu print.
-- **Rules that never bend:** a client's logo is never recoloured or redrawn, every image is looked at by eye before it ships, and AI imagery needs the client's written yes.
+- **Rules that never bend:** a client's logo is never recoloured or redrawn, every image is looked at by eye before it ships, and AI imagery needs a yes for that project and that purpose, written in its spec.
 
 More detail: [the engine results](docs/RESULTS.md), [how the pattern engine works](docs/ENGINES.md), [the test protocol](docs/TEST_SCENARIO.md). Licence: [MIT](LICENSE) (the bundled fonts are SIL OFL). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). **Extend it:** the engines are plain Python; [`nazar-dieline/EXTENDING.md`](nazar-dieline/EXTENDING.md) shows how to add a structure, a block or a QA check.
 
-## Status: all built
+## It learns from every run
 
-Every kit, engine and planned fix is built, tested and pushed, including the profile brand files, the weak engines (UI devices, Roman Urdu lint, OCR on any OS, habit rank), `nazar-story`, `nazar-shoot`, the deck engine and the review wall.
+**A fix is not a lesson.** `nazar-core/engine/mistakes.py` asks for the cause and a check, then hunts every other case: report one wrong page and it lists all three that share the fault, and it says so again before you start similar work.
 
-**Ready for real jobs.** The protocols and tools are written; these runs only need real people and real files:
+Your runs can teach it too, if you want: `contribute.py` asks once per project. If you say yes, it turns your lessons and the order of steps into a scrubbed preview, with names, contacts, links, prices and paths removed. You read it and send it only if you're happy with it.
+
+When a real job shows a weakness in a kit, it is logged in that kit's `LESSONS.md` with the evidence, patched with the owner's okay and tested on two cases ([the rule](nazar-core/references/improve.md)).
+
+## Ready for real jobs
+
+Many engines have a known-answer self-test or a test file; each kit card says how many. The protocols and tools are written; these runs only need real people and real files:
 - **Feedback round:** draft, the designer's notes, one revision, both judged blind.
 - **The designer's own touch:** range rules, real elements and variety, judged by blind raters.
 - **Real files:** pose, EXIF and video on real shoots, a public-domain writers test, a press proof of the BAGH pouch on real film, Urdu print.

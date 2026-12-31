@@ -34,3 +34,6 @@ Run every test on all 3 routes before presenting, and show the results as a test
 
 ## Test sheet layout
 A grid on one page per route: blur · 16/32/64 px · one colour · reversed · on photo · embroidery-style · in context ×3 · on the competitor wall. Pass or fail is noted under each.
+
+## 6. File audit
+Before handover, run `python ../engine/svg_audit.py <files.svg>` (from this folder) on every exported SVG; add `--one-colour` for one-colour files whose name doesn't say so. Fix each fault. Answer each note (meant, or fix). It reads the file only: it can't judge the mark or anything optical.

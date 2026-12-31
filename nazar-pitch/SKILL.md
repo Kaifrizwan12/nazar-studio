@@ -44,3 +44,5 @@ Read `../nazar-core/SKILL.md` first. Good process protects the work: a clear sco
 - `examples/handover_manifest.json`: a generic manifest; it runs on the deck demo's output. `examples/handover_manifest_demo_bagh.json` is DEMO ONLY: it reproduces one real job's client and Behance folders
 - `references/research_handover.md`: dated sources (2026-11-21): handover practice, file naming and path limits, zip UTF-8 names, Behance and Dribbble specs, PDF/X-4, font licences, AI disclosure
 - `LESSONS.md`: what real jobs taught this kit
+
+Before pricing options or saying the price, open `references/from_open_skills.md`.

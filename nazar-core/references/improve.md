@@ -1,5 +1,16 @@
 # Improving the kit from your own work
 
+## First: close the mistake inside the project
+A fix is not a lesson. Whoever finds a fault (you, a reviewer, the person) closes it in this order, before going on:
+1. **Cause, in one line.** Not what went wrong but why it could happen. "Be more careful" is no answer.
+2. **A check that would have caught it:** a text search or a test. A question for the eye is allowed only the first time.
+3. **Sweep.** Fix every similar case, also those nobody mentioned, in the same go.
+4. **Keep it:** `engine/mistakes.py add <project> '<json>'` does 2 to 4 and prints every other case. Not closed until `sweep` is clean.
+5. **Before similar work,** `mistakes.py before <project> "<task>"` shows past ones, at most five lines. `studio.py brief` does it for the first message. Give the same lines to every subagent.
+6. **Happened again?** `mistakes.py again <project> <id>`: from now on only an automatic check counts.
+
+At the end of the job `mistakes.py report` prints the lines for the kit's `LESSONS.md`. They follow the steps below, with the user's okay.
+
 The kits are a starting point. They get better when the person using them says what broke, and when the work shows where a rule was wrong, missing or too loose. Any Claude running a `nazar-*` kit does this as part of the job.
 
 ## When to look for an improvement
@@ -25,6 +36,7 @@ The kits are a starting point. They get better when the person using them says w
 - Don't loosen a safety rule (client logos, AI imagery approval, licences, nudity, privacy) because a job was inconvenient.
 - Remove or correct a lesson that later turns out wrong. Don't leave stale ones.
 - Cite the source when a lesson rests on research, the same way the references do.
+- **See it fail without the rule first.** Run the task as it is today; if nothing goes wrong, the rule is not needed. After the patch, run the same task again.
 
 ## What never goes in a lesson or a patch
 Client names, brand names under NDA, contact details, unreleased copy, private archives or anyone's voiceprint content. Describe the case generically ("a bilingual snack pack with a 90 mm tall label").

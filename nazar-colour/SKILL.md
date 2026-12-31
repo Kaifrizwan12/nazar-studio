@@ -31,3 +31,5 @@ Read `../nazar-core/SKILL.md` first. **The user's prompt leads; use what the job
 - **On a gradient ground, place accent type where the ground is flattest and furthest from it in lightness.** The same blue can pass in one corner and fail in another (a real light-to-blue backdrop gave 3.2:1 at the top and 2.6:1 beside the blue glow). `chain_check.py` measures the accent type band by band; move the type, don't just darken the blue.
 - `engine/palette_check.py`: archive images → OKLab palette → WCAG contrast per pair, colour-blind and greyscale checks. Demo: `examples/make_colour_card.py`.
 - `references/colour.md`: sources (Wada, Werner, Vanderpoel, Albers, Itten, Munsell, OKLCH), Pakistani and South Asian palettes, studio methods, technical checks, print translation, AI tells, sources
+
+Open `references/from_open_skills.md` when making shades, colour-coding meaning, specifying a spot colour or preparing print artwork.

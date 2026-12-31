@@ -240,6 +240,23 @@ def brief(prompt):
     return "\n".join(out)
 
 
+def from_project(prompt, start="."):
+    """What this project already knows about such a prompt: its professional words (nazar-lexicon) and its past mistakes (mistakes.py). Empty when there is nothing."""
+    sys.path[:0] = [os.path.join(ROOT, "nazar-lexicon", "engine"), os.path.join(ROOT, "nazar-core", "engine")]
+    out = []
+    try:
+        import lexicon
+        d = lexicon.locate(start); out.append(lexicon.lines(lexicon.load(d), prompt) if d else "")
+    except Exception as e: out.append(f"(word list not read: {e})")
+    try:
+        import mistakes
+        root = os.path.abspath(start)
+        while not os.path.isfile(str(mistakes.path(root))) and os.path.dirname(root) != root: root = os.path.dirname(root)
+        out.append(mistakes.before(root, prompt))
+    except Exception as e: out.append(f"(past mistakes not read: {e})")
+    return "\n\n".join(x for x in out if x)
+
+
 def copy_length(copy, pattern):
     """The word counter, for a feed: the archive's own copy length, not the road-sign rule (nazar-ooh warns above 7 words, which would flag every real piece here)."""
     import re
@@ -506,6 +523,8 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     if a[0] == "brief" and len(a) >= 2:
         print(brief(" ".join(a[1:])))
+        known = from_project(" ".join(a[1:]))
+        if known: print("\n" + known)
     elif a[0] == "devices" and len(a) >= 3:
         set_devices(os.path.abspath(a[1]), " ; ".join(a[2:]))
     elif a[0] == "nearest" and len(a) >= 3:

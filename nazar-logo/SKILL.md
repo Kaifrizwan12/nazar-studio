@@ -49,3 +49,4 @@ Read `../nazar-core/SKILL.md` first, plus the locked strategy if `nazar-strategy
 - `references/presenting.md`: showing routes, rationale, feedback
 - `references/files.md`: lockups, clear space, colour versions, the export matrix, naming
 - `references/qa.md`: logo QA
+- `engine/svg_audit.py`: file check for handover SVGs (live text, raster, filters, viewBox, one-colour files, strokes, painted knockouts); `--selftest`

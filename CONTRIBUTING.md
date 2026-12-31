@@ -11,7 +11,7 @@ If you use the skills on real work, `nazar-core/engine/contribute.py` asks once 
 
 ## Change an engine
 1. Keep it plain Python (numpy, Pillow; nothing heavier without a reason).
-2. Add a known-answer test: a case where the right answer is known, run before you trust the engine.
+2. Add a known-answer test: a case where the right answer is known, run before you trust the engine. If real work exposed the fault, keep that failing case (scrubbed of anything of the client's) as the test: made-up cases tend to show only the easy path.
 3. Run `python3 nazar-core/engine/selftest.py` and `python3 nazar-core/engine/test_draw.py /tmp/sheet.png`; both must pass.
 4. Describe what the engine measures and what it cannot, in its docstring and the kit's `SKILL.md`.
 

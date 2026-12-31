@@ -34,6 +34,49 @@ jobs:
       - run: python3 nazar-illustration/engine/seat.py --selftest
       - run: python3 nazar-illustration/engine/grow.py --selftest
       - run: python3 nazar-illustration/engine/lift_ink.py --selftest
+      - run: python3 nazar-core/engine/mistakes.py --selftest
+      - run: python3 nazar-lexicon/engine/lexicon.py --selftest
+      - run: python3 nazar-blender/engine/render_numbers.py --selftest
+      - run: python3 nazar-blender/engine/picture_check.py --selftest
+      - run: python3 nazar-blender/engine/render_queue.py --selftest
+      - run: python3 nazar-blender/engine/mesh_check.py --selftest
+      - run: python3 nazar-blender/engine/mirror_card.py --selftest
+      - run: python3 nazar-blender/engine/light_layers.py --selftest
+      - run: python3 nazar-logo/engine/svg_audit.py --selftest
+      - run: python3 nazar-core/engine/skill_check.py --selftest
+      - run: python3 nazar-core/engine/text_safety.py --selftest
+      - run: python3 nazar-core/engine/contribute.py --selftest
+      - run: python3 nazar-pitch/engine/handover.py --selftest
+      - run: python3 nazar-shoot/engine/composite.py --selftest
+      - run: python3 nazar-shoot/engine/flavour_cycle.py --selftest
+      - run: python3 nazar-shoot/engine/proxy.py --selftest
+      - run: python3 nazar-shoot/engine/shotplan.py --selftest
+      - run: python3 nazar-story/engine/composers.py --selftest
+      - run: python3 nazar-study/engine/look.py --selftest
+      - run: python3 nazar-core/engine/test_profile_files.py
+      - run: python3 nazar-core/engine/test_read_text.py
+      - run: python3 nazar-core/engine/test_review_wall.py
+      - run: python3 nazar-pitch/engine/test_handover.py
+      - run: python3 nazar-shoot/engine/test_flavour_cycle.py
+      - run: python3 nazar-social/engine/test_social_lint.py
+      - run: python3 nazar-story/engine/test_composers.py
+      - run: python3 nazar-voiceprint/engine/test_habit_rank.py
+      - run: python3 nazar-voiceprint/engine/test_ui_devices.py
+      - run: python3 nazar-core/engine/skill_check.py
+      - run: python3 nazar-backdrops/engine/test_backdrops.py
+      - run: python3 nazar-colour/engine/test_palette_check.py
+      - run: python3 nazar-dieline/engine/test_art.py
+      - run: python3 nazar-dieline/engine/test_base_fold.py
+      - run: python3 nazar-dieline/engine/test_dieline.py
+      - run: python3 nazar-dieline/engine/test_figma.py
+      - run: python3 nazar-dieline/engine/test_film.py
+      - run: python3 nazar-motion/engine/test_motion_check.py
+      - run: python3 nazar-ooh/engine/test_ooh_check.py
+      - run: python3 nazar-type/engine/test_font_match.py
+      - run: python3 nazar-type/engine/test_type_check.py
+      - run: python3 nazar-web/engine/test_web_audit.py
+      - run: python3 nazar-research/engine/source_check.py --selftest
+      - run: python3 nazar-core/engine/layout_check.py --selftest
   selftest-windows:
     runs-on: windows-latest        # the research engine and the brief step must run on Windows (no fcntl)
     env:
@@ -47,3 +90,17 @@ jobs:
       - run: python nazar-research/engine/dataset.py --selftest
       - run: python nazar-core/engine/scaffold.py --selftest
       - run: python nazar-core/engine/test_tags.py
+      - run: python nazar-core/engine/mistakes.py --selftest
+      - run: python nazar-lexicon/engine/lexicon.py --selftest
+      - run: python nazar-blender/engine/render_numbers.py --selftest
+      - run: python nazar-blender/engine/picture_check.py --selftest
+      - run: python nazar-blender/engine/render_queue.py --selftest
+      - run: python nazar-blender/engine/mesh_check.py --selftest
+      - run: python nazar-blender/engine/mirror_card.py --selftest
+      - run: python nazar-blender/engine/light_layers.py --selftest
+      - run: python nazar-logo/engine/svg_audit.py --selftest
+      - run: python nazar-core/engine/skill_check.py --selftest
+      - run: python nazar-core/engine/text_safety.py --selftest
+      - run: python nazar-core/engine/skill_check.py
+      - run: python nazar-core/engine/layout_check.py --selftest
+      - run: python nazar-research/engine/source_check.py --selftest

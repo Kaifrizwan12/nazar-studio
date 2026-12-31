@@ -52,6 +52,19 @@ def test_daily_illustration_series_is_tagged():
     assert "Job: a long series" in tags.expand("one drawing a day #series")
 
 
+def test_one_poster_is_not_a_campaign():
+    assert tags.auto_tags("need a poster for our night market")[0] == ["poster"]
+    assert "campaign" in tags.auto_tags("posters for the launch")[0]
+    assert tags.auto_tags("a campaign with a poster")[0] == ["campaign"]
+
+
+def test_bottle_and_shot_bring_in_the_shoot():
+    tg = tags.auto_tags("my own perfume: need the bottle, label, box and one beautiful shot for launch")[0]
+    assert "packaging" in tg and "shoot" in tg, tg
+    out = tags.expand("need the bottle, label, box and one beautiful shot for launch")
+    assert "nazar-blender" in out and "nazar-research" in out, out
+
+
 def test_hex_colours_are_not_tags():
     p = "palette #b08d4a, #f4f1ea and #b3202a on the dial, 3 posters #campaign"
     assert tags.prompt_tags(p) == ["campaign"], tags.prompt_tags(p)

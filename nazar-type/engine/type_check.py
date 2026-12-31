@@ -68,7 +68,7 @@ def check(path):
     upm = f["head"].unitsPerEm
     cmap = f.getBestCmap() or {}
     ver = (name(f, 5) or "").replace("Version ", "").split(";")[0].strip()
-    res = {"file": path.split("/")[-1], "family": name(f, 16) or name(f, 1), "style": name(f, 17) or name(f, 2), "designer": name(f, 9),
+    res = {"file": path.replace("\\", "/").split("/")[-1], "family": name(f, 16) or name(f, 1), "style": name(f, 17) or name(f, 2), "designer": name(f, 9),
            "licence": (name(f, 13) or "not stated in the font file (check the OFL/licence file that ships with it)")[:120],
            "licence_url": name(f, 14), "version": ver}
     fs = f["OS/2"].fsType

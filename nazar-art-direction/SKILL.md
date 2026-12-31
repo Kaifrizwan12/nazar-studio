@@ -1,6 +1,6 @@
 ---
 name: nazar-art-direction
-description: Nazar Studio's art direction kit. Use for brand photography direction (style rules, shoot briefs, shot lists, casting, locations, lighting, grading, retouching), illustration style guides and commissioning, and icon systems (grids, keylines, stroke, optical balance). Real people, real places: never stock, never AI imagery.
+description: Nazar Studio's art direction kit. Use for brand photography direction (style rules, shoot briefs, shot lists, casting, locations, lighting, grading, retouching), illustration style guides and commissioning, and icon systems (grids, keylines, stroke, optical balance). Real people, real places: never stock, and AI imagery only for a purpose the project allows.
 ---
 
 # Kaif art direction
@@ -10,7 +10,7 @@ Read `../nazar-core/SKILL.md` and `kaif.md` (cinematic taste: the light of a sce
 ## Rules
 1. **A point of view in one line.** E.g. "Close, warm, mid-action, never posed." Every image is judged against it.
 2. **Name what you like in references** (the lighting, grade, crop, composition). Vague words like "clean" or "modern" mean different things to different photographers [SRC].
-3. **Real over generated:** real people, places, products. No stock, no AI images in deliverables. Brief photographers *away* from the AI look too: no teal-and-orange grade, no glossy HDR, no waxy retouching, no light from nowhere (`../nazar-core/references/ai_tells.md` §1, §4).
+3. **Real over generated:** real people, places, products. No stock, no AI images in deliverables. Brief photographers *away* from the AI look too: no teal-and-orange grade, no glossy HDR, no waxy retouching, no light from nowhere (`../nazar-core/references/ai_tells.md` §1, §4). Unless the project allows that purpose (`../nazar-core/SKILL.md` rule 6).
 4. **Rights and releases** for every person, location and image, recorded.
 5. **Systems, not one-offs:** photo style rules, an illustration style guide and an icon grid, so anyone can extend them.
 
@@ -30,3 +30,5 @@ Read `../nazar-core/SKILL.md` and `kaif.md` (cinematic taste: the light of a sce
 - `references/illustration.md`: style guide, commissioning, consistency
 - `references/icons.md`: icon grids, keylines, stroke, optical balance, sets
 - `references/qa.md`: imagery QA
+
+When budgeting or commissioning a shoot or illustrator, open `references/from_open_skills.md`.
